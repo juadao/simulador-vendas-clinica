@@ -3,78 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Política de Vendas, Simulador e Orçamentos — Clínica</title>
+  <title>Política de Vendas, Orçamentos e Simulador — Clínica</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <style>
-    body { font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #fff !important; }
-    }
-  </style>
-</head>
-<body class="bg-slate-50 text-slate-900 antialiased">
-  <div id="root"></div>
-
-  <script type="text/babel">
-    const { useState, useMemo, useEffect } = React;
-
-    const STORAGE_KEY = "clinica_politica_vendas_v2";
-    const ORCAMENTOS_STORAGE_KEY = "clinica_orcamentos_2026_v1";
-
-    const PROFISSIONAIS_PADRAO = [
-      "Neto",
-      "Pamella",
-      "Ana Júlia",
-      "Miriam",
-      "Mariana",
-      "Vinícius"
-    ];
-
-    const ORIGENS_PADRAO = [
-      "Indicação",
-      "Paciente",
-      "Fachada",
-      "Instagram",
-      "Facebook",
-      "Google",
-      "Rádio",
-      "Campanha / Leads",
-      "Convênio",
-      "Panfleto / Placa",
-      "Avaliação / Reavaliação"
-    ];
-
-    const MESES_NOMES = [
-      "Todos os meses",
-      "Janeiro",
-      "Fevereiro",
-      "Março",
-      "Abril",
-      "Maio",
-      "Junho",
-      "Julho",
-      Aqui está o código completo e atualizado do **`index.html`** pronto para colar diretamente no GitHub (`juadao/simulador-vendas-clinica`), reunindo todas as alterações solicitadas:
-
-* **Mercado Pago (ex-Operadora 2):** atualizado com as taxas da 1ª imagem — Débito (`1,39%`), Crédito à vista (`3,29%`) e Parcelado Cliente (`2,99%` pago pela clínica + tabela de parcelamento do cliente de `2x` a `12x`: `9,64%`, `11,23%`, `11,36%`, `14,31%`, `14,32%`, `16,72%`, `16,73%`, `19,69%`, `20,65%`, `22,20%` em 11x e `23,60%` em 12x), todas editáveis na aba de parâmetros.
-* **Cielo (nova operadora):** cadastrada com as taxas exatas da 2ª imagem — Débito (`0,99%`), Crédito à vista (`2,99%`) e Crédito Parc. Loja de `2x` a `11x` (`3,99%`, `4,99%`, `6,59%`, `7,09%`, `7,69%`, `7,89%`, `8,59%`, `9,29%`, `9,99%` e `11,79%`).
-* **Gerador de Orçamento na página inicial:** integrado ao simulador com itens/procedimentos, dados do paciente, profissional (Neto, Pamella, Ana Júlia, Miriam, Mariana, Vinícius ou outro), origem/canal (*Indicação*, *Paciente*, *Fachada*, *Instagram*, *Facebook*, *Google*, *Rádio*, *Convênio* etc.), status (*Pendente*, *Aceito*, *Parcial*, *Rejeitado*), data de retorno (*Ligar dia*), feedback e botão para salvar direto no histórico ou imprimir/gerar PDF do orçamento para o paciente.
-* **Aba Relatório de Orçamentos:** inspirada na planilha `ORÇAMENTOS 2026 - SALEM.xlsx` (com filtros por mês/ano, status, profissional e origem, totalizadores de **Valor Orçado**, **Aceitos**, **Rejeitados**, **Taxa de Conversão** e **Sobra Líquida Estimada**, edição rápida de retorno/status e exportação em CSV).
-
-```html
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Política de Vendas, Orçamentos e Simulador — Clínica</title>
-  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
-  <script crossorigin src="[https://unpkg.com/react@18/umd/react.production.min.js](https://unpkg.com/react@18/umd/react.production.min.js)"></script>
-  <script crossorigin src="[https://unpkg.com/react-dom@18/umd/react-dom.production.min.js](https://unpkg.com/react-dom@18/umd/react-dom.production.min.js)"></script>
-  <script src="[https://unpkg.com/@babel/standalone/babel.min.js](https://unpkg.com/@babel/standalone/babel.min.js)"></script>
   <style>
     body { font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     @media print {
@@ -345,7 +278,6 @@
       const [modalidadeId, setModalidadeId] = useState("capim_3");
       const [opEditId, setOpEditId] = useState("mercadopago");
 
-      // Gerador de Orçamento (página inicial)
       const [paciente, setPaciente] = useState("");
       const [telefone, setTelefone] = useState("");
       const [profissional, setProfissional] = useState("Neto");
@@ -363,7 +295,6 @@
       const [valorNegociadoFinal, setValorNegociadoFinal] = useState(1400);
       const [avisoSalvo, setAvisoSalvo] = useState("");
 
-      // Filtros do Relatório
       const [filtroMes, setFiltroMes] = useState("todos");
       const [filtroStatus, setFiltroStatus] = useState("todos");
       const [filtroProf, setFiltroProf] = useState("todos");
@@ -672,10 +603,8 @@
               </div>
             )}
 
-            {/* ABA 1: GERADOR DE ORÇAMENTO + SIMULADOR DE BALCÃO */}
             {aba === "balcao" && (
               <div className="space-y-6">
-                {/* Bloco Gerador de Orçamento */}
                 <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
                     <div>
@@ -704,7 +633,6 @@
                     </div>
                   </div>
 
-                  {/* Dados do Paciente e Atendimento */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                     <div className="lg:col-span-2">
                       <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
@@ -771,7 +699,6 @@
                     </div>
                   </div>
 
-                  {/* Itens do Orçamento */}
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold uppercase tracking-wide text-slate-600">
@@ -858,7 +785,6 @@
                     )}
                   </div>
 
-                  {/* Condição de Pagamento, Fechamento e Acompanhamento */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
                     <div>
                       <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
@@ -974,7 +900,6 @@
                   </div>
                 </section>
 
-                {/* Cards de Resultado do Simulador de Balcão */}
                 <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                     <div className="text-xs font-semibold uppercase text-slate-500">Valor de Tabela vs. Mínimo</div>
@@ -1018,7 +943,6 @@
                   </div>
                 </section>
 
-                {/* Tabela Comparativa da Operadora Selecionada */}
                 <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm no-print">
                   <div className="mb-4">
                     <h2 className="text-base font-bold text-slate-900">
@@ -1091,7 +1015,6 @@
               </div>
             )}
 
-            {/* ABA 2: SIMULADOR REAL */}
             {aba === "real" && (
               <div className="space-y-6">
                 <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
@@ -1209,10 +1132,8 @@
               </div>
             )}
 
-            {/* ABA 3: RELATÓRIO DE ORÇAMENTOS (INSPIRADO NA PLANILHA SALEM 2026) */}
             {aba === "relatorio" && (
               <div className="space-y-6">
-                {/* KPIs do Relatório */}
                 <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                   <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
                     <div className="text-xs font-semibold uppercase text-slate-500">Total Orçado ({resumoRelatorio.qtd})</div>
@@ -1249,7 +1170,6 @@
                   </div>
                 </section>
 
-                {/* Filtros e Exportação */}
                 <section className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col lg:flex-row lg:items-end justify-between gap-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 flex-1">
                     <div>
@@ -1312,7 +1232,6 @@
                   </button>
                 </section>
 
-                {/* Tabela de Orçamentos Realizados */}
                 <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                   <h2 className="text-base font-bold text-slate-900 mb-3">
                     Planilha de Orçamentos Realizados
@@ -1392,7 +1311,6 @@
               </div>
             )}
 
-            {/* ABA 4: TAXAS E PARÂMETROS */}
             {aba === "parametros" && (
               <div className="space-y-6">
                 <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
@@ -1568,7 +1486,7 @@
       );
     }
 
-    ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
   </script>
 </body>
 </html>
