@@ -41,101 +41,667 @@
     ];
 
     const DEFAULT_SERVICOS = [
-      { id: "srv_2", nome: "Ajuste de oclusão", especialidade: "Dentística", valor: 150.0, maxDescontoPct: 15.0 },
-      { id: "srv_3", nome: "Aparelho Móvel Contenção", especialidade: "Ortodontia", valor: 1300.0, maxDescontoPct: 15.0 },
-      { id: "srv_4", nome: "Aparelho móvel expansor", especialidade: "Ortodontia", valor: 1700.0, maxDescontoPct: 15.0 },
-      { id: "srv_5", nome: "Bichectomia", especialidade: "Cirurgia", valor: 1300.0, maxDescontoPct: 15.0 },
-      { id: "srv_6", nome: "Braquetes", especialidade: "Ortodontia", valor: 20.0, maxDescontoPct: 15.0 },
-      { id: "srv_7", nome: "Canal + Pino + Coroa", especialidade: "Endodontia", valor: 2200.0, maxDescontoPct: 15.0 },
-      { id: "srv_8", nome: "Canal + Urgencia", especialidade: "Cirurgia", valor: 1650.0, maxDescontoPct: 15.0 },
-      { id: "srv_9", nome: "Canal 3 raízes", especialidade: "Endodontia", valor: 1400.0, maxDescontoPct: 15.0 },
-      { id: "srv_10", nome: "Canal duas raízes", especialidade: "Endodontia", valor: 1400.0, maxDescontoPct: 15.0 },
-      { id: "srv_11", nome: "Canal unitário", especialidade: "Endodontia", valor: 1400.0, maxDescontoPct: 15.0 },
-      { id: "srv_12", nome: "Capeamento pulpar ind+ rest", especialidade: "Dentística", valor: 500.0, maxDescontoPct: 15.0 },
-      { id: "srv_13", nome: "Clareamento Caseiro", especialidade: "Dentística", valor: 550.0, maxDescontoPct: 15.0 },
-      { id: "srv_14", nome: "Clareamento combinado", especialidade: "Dentística", valor: 1500.0, maxDescontoPct: 15.0 },
-      { id: "srv_15", nome: "Clareamento interno", especialidade: "Dentística", valor: 540.0, maxDescontoPct: 15.0 },
-      { id: "srv_16", nome: "Clareamento lazer", especialidade: "Dentística", valor: 1400.0, maxDescontoPct: 15.0 },
-      { id: "srv_17", nome: "Colagem de dente", especialidade: "Emergência", valor: 300.0, maxDescontoPct: 15.0 },
-      { id: "srv_18", nome: "Colagem prótese fixa", especialidade: "Prótese", valor: 300.0, maxDescontoPct: 15.0 },
-      { id: "srv_19", nome: "Colagem+ajuste", especialidade: "Prótese", valor: 350.0, maxDescontoPct: 15.0 },
-      { id: "srv_20", nome: "Condicionamento", especialidade: "Odontopediatria", valor: 200.0, maxDescontoPct: 15.0 },
-      { id: "srv_21", nome: "CONSERTO", especialidade: "Ortodontia", valor: 200.0, maxDescontoPct: 15.0 },
-      { id: "srv_22", nome: "Conserto de prótese", especialidade: "Prótese", valor: 250.0, maxDescontoPct: 15.0 },
-      { id: "srv_23", nome: "Consulta", especialidade: "Diagnóstico", valor: 150.0, maxDescontoPct: 15.0 },
-      { id: "srv_24", nome: "Consulta Medica", especialidade: "Cirurgia", valor: 200.0, maxDescontoPct: 15.0 },
-      { id: "srv_25", nome: "Coroa", especialidade: "Dentística", valor: 700.0, maxDescontoPct: 15.0 },
-      { id: "srv_26", nome: "Coroa com Resina Composta", especialidade: "Dentística", valor: 900.0, maxDescontoPct: 15.0 },
-      { id: "srv_27", nome: "Coroa Emax unitária", especialidade: "Prótese", valor: 2200.0, maxDescontoPct: 15.0 },
-      { id: "srv_28", nome: "Coroa metalocerâmica unida/ dente", especialidade: "Prótese", valor: 2000.0, maxDescontoPct: 15.0 },
-      { id: "srv_29", nome: "Coroa sobre implante Ceramica", especialidade: "Prótese", valor: 1300.0, maxDescontoPct: 15.0 },
-      { id: "srv_30", nome: "Coroa zirconia", especialidade: "Prótese", valor: 1500.0, maxDescontoPct: 15.0 },
-      { id: "srv_31", nome: "Curativo", especialidade: "Emergência", valor: 150.0, maxDescontoPct: 15.0 },
-      { id: "srv_32", nome: "Desensibilizante", especialidade: "Prevenção", valor: 200.0, maxDescontoPct: 15.0 },
-      { id: "srv_33", nome: "Drenagem de abcesso", especialidade: "Cirurgia", valor: 400.0, maxDescontoPct: 15.0 },
-      { id: "srv_34", nome: "Enxerto", especialidade: "Cirurgia", valor: 500.0, maxDescontoPct: 15.0 },
-      { id: "srv_35", nome: "Espícula óssea", especialidade: "Cirurgia", valor: 250.0, maxDescontoPct: 15.0 },
-      { id: "srv_36", nome: "Exodontia simples", especialidade: "Cirurgia", valor: 300.0, maxDescontoPct: 15.0 },
-      { id: "srv_37", nome: "Exodontia siso", especialidade: "Cirurgia", valor: 450.0, maxDescontoPct: 15.0 },
-      { id: "srv_38", nome: "Exodontia siso incluso impactado", especialidade: "Cirurgia", valor: 1100.0, maxDescontoPct: 15.0 },
-      { id: "srv_39", nome: "Facetas", especialidade: "Dentística", valor: 500.0, maxDescontoPct: 15.0 },
-      { id: "srv_40", nome: "Fechamento de diastema", especialidade: "Dentística", valor: 300.0, maxDescontoPct: 15.0 },
-      { id: "srv_41", nome: "Frenectomia", especialidade: "Cirurgia", valor: 500.0, maxDescontoPct: 15.0 },
-      { id: "srv_42", nome: "Gengivoplastia", especialidade: "Cirurgia", valor: 400.0, maxDescontoPct: 15.0 },
-      { id: "srv_43", nome: "Implante ( parte cirúrgica )", especialidade: "Cirurgia", valor: 2000.0, maxDescontoPct: 15.0 },
-      { id: "srv_44", nome: "Implante + coroa de porcelana", especialidade: "Cirurgia", valor: 3400.0, maxDescontoPct: 15.0 },
-      { id: "srv_45", nome: "Implante + coroa de resina", especialidade: "Cirurgia", valor: 2800.0, maxDescontoPct: 15.0 },
-      { id: "srv_46", nome: "Laser Terapia", especialidade: "Prevenção", valor: 330.0, maxDescontoPct: 15.0 },
-      { id: "srv_47", nome: "Lente de contato ( Porcelana )", especialidade: "Dentística", valor: 2000.0, maxDescontoPct: 15.0 },
-      { id: "srv_48", nome: "Lente de contato ( Resina)", especialidade: "Dentística", valor: 500.0, maxDescontoPct: 15.0 },
-      { id: "srv_49", nome: "Lente de contato com Artglass", especialidade: "Cirurgia", valor: 700.0, maxDescontoPct: 15.0 },
-      { id: "srv_50", nome: "Levantamento de seio maxilar", especialidade: "Cirurgia", valor: 4000.0, maxDescontoPct: 15.0 },
-      { id: "srv_51", nome: "Limpeza de protocolo dentário", especialidade: "Prevenção", valor: 600.0, maxDescontoPct: 15.0 },
-      { id: "srv_52", nome: "MANTENEDOR DE ESPAÇO", especialidade: "Ortodontia", valor: 900.0, maxDescontoPct: 15.0 },
-      { id: "srv_53", nome: "Manutenção", especialidade: "Ortodontia", valor: 90.0, maxDescontoPct: 15.0 },
-      { id: "srv_54", nome: "Manutenção de facetas", especialidade: "Dentística", valor: 1300.0, maxDescontoPct: 15.0 },
-      { id: "srv_55", nome: "Montagem de aparelho", especialidade: "Ortodontia", valor: 450.0, maxDescontoPct: 15.0 },
-      { id: "srv_56", nome: "Periapical rx", especialidade: "Radiologia", valor: 70.0, maxDescontoPct: 15.0 },
-      { id: "srv_57", nome: "Pino+Coroa+Resina composta", especialidade: "Prótese", valor: 1100.0, maxDescontoPct: 15.0 },
-      { id: "srv_58", nome: "Placa de bruxismo", especialidade: "Prótese", valor: 600.0, maxDescontoPct: 15.0 },
-      { id: "srv_59", nome: "Placa de bruxismo acrilica", especialidade: "Prótese", valor: 1200.0, maxDescontoPct: 15.0 },
-      { id: "srv_60", nome: "Placa Jig", especialidade: "Prótese", valor: 700.0, maxDescontoPct: 15.0 },
-      { id: "srv_61", nome: "Plano ortodôntico", especialidade: "Ortodontia", valor: 150.0, maxDescontoPct: 15.0 },
-      { id: "srv_62", nome: "PPR IMEDIATA", especialidade: "Prótese", valor: 1300.0, maxDescontoPct: 15.0 },
-      { id: "srv_63", nome: "Preservação alveolar", especialidade: "Cirurgia", valor: 3000.0, maxDescontoPct: 15.0 },
-      { id: "srv_64", nome: "Preservação alveolar com genox +prf exodontia", especialidade: "Cirurgia", valor: 3500.0, maxDescontoPct: 15.0 },
-      { id: "srv_65", nome: "PRF", especialidade: "Cirurgia", valor: 700.0, maxDescontoPct: 15.0 },
-      { id: "srv_66", nome: "Profilaxia Completa", especialidade: "Prevenção", valor: 350.0, maxDescontoPct: 15.0 },
-      { id: "srv_67", nome: "Profilaxia infantil", especialidade: "Prevenção", valor: 250.0, maxDescontoPct: 15.0 },
-      { id: "srv_68", nome: "Protése adesiva", especialidade: "Prótese", valor: 1300.0, maxDescontoPct: 15.0 },
-      { id: "srv_69", nome: "Protese Fixa com 3 elementos ( Metaloceramica)", especialidade: "Prótese", valor: 4500.0, maxDescontoPct: 15.0 },
-      { id: "srv_70", nome: "protese parcial flexite", especialidade: "Prótese", valor: 2800.0, maxDescontoPct: 15.0 },
-      { id: "srv_71", nome: "protese parcial removível metal", especialidade: "Prótese", valor: 2500.0, maxDescontoPct: 15.0 },
-      { id: "srv_72", nome: "Protese protocolo", especialidade: "Prótese", valor: 8000.0, maxDescontoPct: 15.0 },
-      { id: "srv_73", nome: "Protocolo Implantes", especialidade: "Cirurgia", valor: 15000.0, maxDescontoPct: 15.0 },
-      { id: "srv_74", nome: "Provisorio", especialidade: "Dentística", valor: 300.0, maxDescontoPct: 15.0 },
-      { id: "srv_75", nome: "Provisório de laboratório", especialidade: "Prótese", valor: 500.0, maxDescontoPct: 15.0 },
-      { id: "srv_76", nome: "PT caracterizada alemã", especialidade: "Prótese", valor: 2500.0, maxDescontoPct: 15.0 },
-      { id: "srv_77", nome: "PT Imediata", especialidade: "Prótese", valor: 1300.0, maxDescontoPct: 15.0 },
-      { id: "srv_78", nome: "Pt inferior", especialidade: "Prótese", valor: 2000.0, maxDescontoPct: 15.0 },
-      { id: "srv_79", nome: "PT nacional", especialidade: "Prótese", valor: 1600.0, maxDescontoPct: 15.0 },
-      { id: "srv_80", nome: "raspagem sub gengival", especialidade: "Periodontia", valor: 1100.0, maxDescontoPct: 15.0 },
-      { id: "srv_81", nome: "Receita", especialidade: "Diagnóstico", valor: 150.0, maxDescontoPct: 15.0 },
-      { id: "srv_82", nome: "Reembasamento", especialidade: "Prótese", valor: 600.0, maxDescontoPct: 15.0 },
-      { id: "srv_83", nome: "Regeneração óssea guiada (enxerto e membrana)", especialidade: "Cirurgia", valor: 3000.0, maxDescontoPct: 15.0 },
-      { id: "srv_84", nome: "Remoção aparelho + limpeza", especialidade: "Ortodontia", valor: 400.0, maxDescontoPct: 15.0 },
-      { id: "srv_85", nome: "remoção capuz pericoronario", especialidade: "Cirurgia", valor: 260.0, maxDescontoPct: 15.0 },
-      { id: "srv_86", nome: "Restauração", especialidade: "Dentística", valor: 220.0, maxDescontoPct: 15.0 },
-      { id: "srv_87", nome: "Restauração com proteção pulpar", especialidade: "Dentística", valor: 320.0, maxDescontoPct: 15.0 },
-      { id: "srv_88", nome: "Restauração Criança", especialidade: "Odontopediatria", valor: 220.0, maxDescontoPct: 15.0 },
-      { id: "srv_89", nome: "Restauração de estetica", especialidade: "Dentística", valor: 300.0, maxDescontoPct: 15.0 },
-      { id: "srv_90", nome: "restauração temporaria", especialidade: "Cirurgia", valor: 150.0, maxDescontoPct: 15.0 },
-      { id: "srv_91", nome: "Retratamento de canal", especialidade: "Endodontia", valor: 2200.0, maxDescontoPct: 15.0 },
-      { id: "srv_92", nome: "Sedação Consciente", especialidade: "Cirurgia", valor: 1000.0, maxDescontoPct: 15.0 },
-      { id: "srv_93", nome: "selante por dente", especialidade: "Odontopediatria", valor: 200.0, maxDescontoPct: 15.0 },
-      { id: "srv_94", nome: "Ulectomia", especialidade: "Cirurgia", valor: 230.0, maxDescontoPct: 15.0 },
-      { id: "srv_95", nome: "Urgencia ( Canal)", especialidade: "Endodontia", valor: 500.0, maxDescontoPct: 15.0 }
-    ];const DEFAULT_PARAMS = {
+  {
+    "id": "srv_2",
+    "nome": "Ajuste de oclusão",
+    "especialidade": "Dentística",
+    "valor": 150.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_3",
+    "nome": "Aparelho Móvel Contenção",
+    "especialidade": "Ortodontia",
+    "valor": 1300.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_4",
+    "nome": "Aparelho móvel expansor",
+    "especialidade": "Ortodontia",
+    "valor": 1700.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_5",
+    "nome": "Bichectomia",
+    "especialidade": "Cirurgia",
+    "valor": 1300.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_6",
+    "nome": "Braquetes",
+    "especialidade": "Ortodontia",
+    "valor": 20.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_7",
+    "nome": "Canal + Pino + Coroa",
+    "especialidade": "Endodontia",
+    "valor": 2200.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_8",
+    "nome": "Canal + Urgencia",
+    "especialidade": "Cirurgia",
+    "valor": 1650.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_9",
+    "nome": "Canal 3 raízes",
+    "especialidade": "Endodontia",
+    "valor": 1400.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_10",
+    "nome": "Canal duas raízes",
+    "especialidade": "Endodontia",
+    "valor": 1400.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_11",
+    "nome": "Canal unitário",
+    "especialidade": "Endodontia",
+    "valor": 1400.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_12",
+    "nome": "Capeamento pulpar ind+ rest",
+    "especialidade": "Dentística",
+    "valor": 500.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_13",
+    "nome": "Clareamento Caseiro",
+    "especialidade": "Dentística",
+    "valor": 550.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_14",
+    "nome": "Clareamento combinado",
+    "especialidade": "Dentística",
+    "valor": 1500.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_15",
+    "nome": "Clareamento interno",
+    "especialidade": "Dentística",
+    "valor": 540.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_16",
+    "nome": "Clareamento lazer",
+    "especialidade": "Dentística",
+    "valor": 1400.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_17",
+    "nome": "Colagem de dente",
+    "especialidade": "Emergência",
+    "valor": 300.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_18",
+    "nome": "Colagem prótese fixa",
+    "especialidade": "Prótese",
+    "valor": 300.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_19",
+    "nome": "Colagem+ajuste",
+    "especialidade": "Prótese",
+    "valor": 350.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_20",
+    "nome": "Condicionamento",
+    "especialidade": "Odontopediatria",
+    "valor": 200.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_21",
+    "nome": "CONSERTO",
+    "especialidade": "Ortodontia",
+    "valor": 200.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_22",
+    "nome": "Conserto de prótese",
+    "especialidade": "Prótese",
+    "valor": 250.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_23",
+    "nome": "Consulta",
+    "especialidade": "Diagnóstico",
+    "valor": 150.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_24",
+    "nome": "Consulta Medica",
+    "especialidade": "Cirurgia",
+    "valor": 200.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_25",
+    "nome": "Coroa",
+    "especialidade": "Dentística",
+    "valor": 700.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_26",
+    "nome": "Coroa com Resina Composta",
+    "especialidade": "Dentística",
+    "valor": 900.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_27",
+    "nome": "Coroa Emax unitária",
+    "especialidade": "Prótese",
+    "valor": 2200.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_28",
+    "nome": "Coroa metalocerâmica unida/ dente",
+    "especialidade": "Prótese",
+    "valor": 2000.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_29",
+    "nome": "Coroa sobre implante Ceramica",
+    "especialidade": "Prótese",
+    "valor": 1300.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_30",
+    "nome": "Coroa zirconia",
+    "especialidade": "Prótese",
+    "valor": 1500.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_31",
+    "nome": "Curativo",
+    "especialidade": "Emergência",
+    "valor": 150.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_32",
+    "nome": "Desensibilizante",
+    "especialidade": "Prevenção",
+    "valor": 200.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_33",
+    "nome": "Drenagem de abcesso",
+    "especialidade": "Cirurgia",
+    "valor": 400.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_34",
+    "nome": "Enxerto",
+    "especialidade": "Cirurgia",
+    "valor": 500.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_35",
+    "nome": "Espícula óssea",
+    "especialidade": "Cirurgia",
+    "valor": 250.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_36",
+    "nome": "Exodontia simples",
+    "especialidade": "Cirurgia",
+    "valor": 300.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_37",
+    "nome": "Exodontia siso",
+    "especialidade": "Cirurgia",
+    "valor": 450.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_38",
+    "nome": "Exodontia siso incluso impactado",
+    "especialidade": "Cirurgia",
+    "valor": 1100.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_39",
+    "nome": "Facetas",
+    "especialidade": "Dentística",
+    "valor": 500.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_40",
+    "nome": "Fechamento de diastema",
+    "especialidade": "Dentística",
+    "valor": 300.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_41",
+    "nome": "Frenectomia",
+    "especialidade": "Cirurgia",
+    "valor": 500.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_42",
+    "nome": "Gengivoplastia",
+    "especialidade": "Cirurgia",
+    "valor": 400.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_43",
+    "nome": "Implante ( parte cirúrgica )",
+    "especialidade": "Cirurgia",
+    "valor": 2000.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_44",
+    "nome": "Implante + coroa de porcelana",
+    "especialidade": "Cirurgia",
+    "valor": 3400.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_45",
+    "nome": "Implante + coroa de resina",
+    "especialidade": "Cirurgia",
+    "valor": 2800.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_46",
+    "nome": "Laser Terapia",
+    "especialidade": "Prevenção",
+    "valor": 330.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_47",
+    "nome": "Lente de contato ( Porcelana )",
+    "especialidade": "Dentística",
+    "valor": 2000.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_48",
+    "nome": "Lente de contato ( Resina)",
+    "especialidade": "Dentística",
+    "valor": 500.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_49",
+    "nome": "Lente de contato com Artglass",
+    "especialidade": "Cirurgia",
+    "valor": 700.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_50",
+    "nome": "Levantamento de seio maxilar",
+    "especialidade": "Cirurgia",
+    "valor": 4000.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_51",
+    "nome": "Limpeza de protocolo dentário",
+    "especialidade": "Prevenção",
+    "valor": 600.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_52",
+    "nome": "MANTENEDOR DE ESPAÇO",
+    "especialidade": "Ortodontia",
+    "valor": 900.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_53",
+    "nome": "Manutenção",
+    "especialidade": "Ortodontia",
+    "valor": 90.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_54",
+    "nome": "Manutenção de facetas",
+    "especialidade": "Dentística",
+    "valor": 1300.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_55",
+    "nome": "Montagem de aparelho",
+    "especialidade": "Ortodontia",
+    "valor": 450.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_56",
+    "nome": "Periapical rx",
+    "especialidade": "Radiologia",
+    "valor": 70.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_57",
+    "nome": "Pino+Coroa+Resina composta",
+    "especialidade": "Prótese",
+    "valor": 1100.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_58",
+    "nome": "Placa de bruxismo",
+    "especialidade": "Prótese",
+    "valor": 600.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_59",
+    "nome": "Placa de bruxismo acrilica",
+    "especialidade": "Prótese",
+    "valor": 1200.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_60",
+    "nome": "Placa Jig",
+    "especialidade": "Prótese",
+    "valor": 700.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_61",
+    "nome": "Plano ortodôntico",
+    "especialidade": "Ortodontia",
+    "valor": 150.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_62",
+    "nome": "PPR IMEDIATA",
+    "especialidade": "Prótese",
+    "valor": 1300.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_63",
+    "nome": "Preservação alveolar",
+    "especialidade": "Cirurgia",
+    "valor": 3000.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_64",
+    "nome": "Preservação alveolar com genox +prf exodontia",
+    "especialidade": "Cirurgia",
+    "valor": 3500.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_65",
+    "nome": "PRF",
+    "especialidade": "Cirurgia",
+    "valor": 700.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_66",
+    "nome": "Profilaxia Completa",
+    "especialidade": "Prevenção",
+    "valor": 350.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_67",
+    "nome": "Profilaxia infantil",
+    "especialidade": "Prevenção",
+    "valor": 250.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_68",
+    "nome": "Protése adesiva",
+    "especialidade": "Prótese",
+    "valor": 1300.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_69",
+    "nome": "Protese Fixa com 3 elementos ( Metaloceramica)",
+    "especialidade": "Prótese",
+    "valor": 4500.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_70",
+    "nome": "protese parcial flexite",
+    "especialidade": "Prótese",
+    "valor": 2800.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_71",
+    "nome": "protese parcial removível metal",
+    "especialidade": "Prótese",
+    "valor": 2500.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_72",
+    "nome": "Protese protocolo",
+    "especialidade": "Prótese",
+    "valor": 8000.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_73",
+    "nome": "Protocolo Implantes",
+    "especialidade": "Cirurgia",
+    "valor": 15000.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_74",
+    "nome": "Provisorio",
+    "especialidade": "Dentística",
+    "valor": 300.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_75",
+    "nome": "Provisório de laboratório",
+    "especialidade": "Prótese",
+    "valor": 500.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_76",
+    "nome": "PT caracterizada alemã",
+    "especialidade": "Prótese",
+    "valor": 2500.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_77",
+    "nome": "PT Imediata",
+    "especialidade": "Prótese",
+    "valor": 1300.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_78",
+    "nome": "Pt inferior",
+    "especialidade": "Prótese",
+    "valor": 2000.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_79",
+    "nome": "PT nacional",
+    "especialidade": "Prótese",
+    "valor": 1600.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_80",
+    "nome": "raspagem sub gengival",
+    "especialidade": "Periodontia",
+    "valor": 1100.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_81",
+    "nome": "Receita",
+    "especialidade": "Diagnóstico",
+    "valor": 150.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_82",
+    "nome": "Reembasamento",
+    "especialidade": "Prótese",
+    "valor": 600.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_83",
+    "nome": "Regeneração óssea guiada (enxerto e membrana)",
+    "especialidade": "Cirurgia",
+    "valor": 3000.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_84",
+    "nome": "Remoção aparelho + limpeza",
+    "especialidade": "Ortodontia",
+    "valor": 400.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_85",
+    "nome": "remoção capuz pericoronario",
+    "especialidade": "Cirurgia",
+    "valor": 260.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_86",
+    "nome": "Restauração",
+    "especialidade": "Dentística",
+    "valor": 220.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_87",
+    "nome": "Restauração com proteção pulpar",
+    "especialidade": "Dentística",
+    "valor": 320.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_88",
+    "nome": "Restauração Criança",
+    "especialidade": "Odontopediatria",
+    "valor": 220.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_89",
+    "nome": "Restauração de estetica",
+    "especialidade": "Dentística",
+    "valor": 300.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_90",
+    "nome": "restauração temporaria",
+    "especialidade": "Cirurgia",
+    "valor": 150.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_91",
+    "nome": "Retratamento de canal",
+    "especialidade": "Endodontia",
+    "valor": 2200.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_92",
+    "nome": "Sedação Consciente",
+    "especialidade": "Cirurgia",
+    "valor": 1000.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_93",
+    "nome": "selante  por dente",
+    "especialidade": "Odontopediatria",
+    "valor": 200.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_94",
+    "nome": "Ulectomia",
+    "especialidade": "Cirurgia",
+    "valor": 230.0,
+    "maxDescontoPct": 15.0
+  },
+  {
+    "id": "srv_95",
+    "nome": "Urgencia ( Canal)",
+    "especialidade": "Endodontia",
+    "valor": 500.0,
+    "maxDescontoPct": 15.0
+  }
+];
+
+    const DEFAULT_PARAMS = {
       irPct: 17.0,
       repassePct: 20.0,
       tetoAVistaPct: 15.0,
@@ -334,7 +900,832 @@
         parcelaRealPaciente,
         status
       };
-    }{modalidadeAtual.parcelas}x de {fmtBRL(simulacaoReal.parcelaRealPaciente)} • Desc. {fmtPct(simulacaoReal.descontoConcedidoPct)}
+    }
+
+    function App() {
+      const [params, setParams] = useState(() => {
+        try {
+          const saved = localStorage.getItem(PARAMS_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            return {
+              ...DEFAULT_PARAMS,
+              ...parsed,
+              operadoras: {
+                capim: { ...DEFAULT_PARAMS.operadoras.capim, ...(parsed.operadoras?.capim || {}) },
+                mercadopago: { ...DEFAULT_PARAMS.operadoras.mercadopago, ...(parsed.operadoras?.mercadopago || {}) },
+                cielo: { ...DEFAULT_PARAMS.operadoras.cielo, ...(parsed.operadoras?.cielo || {}) }
+              }
+            };
+          }
+        } catch (_) {}
+        return DEFAULT_PARAMS;
+      });
+
+      const [servicos, setServicos] = useState(() => {
+        try {
+          const saved = localStorage.getItem(SERVICOS_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (_) {}
+        return DEFAULT_SERVICOS;
+      });
+
+      const [orcamentos, setOrcamentos] = useState(() => {
+        try {
+          const saved = localStorage.getItem(ORCAMENTOS_KEY);
+          if (saved) return JSON.parse(saved);
+        } catch (_) {}
+        return [];
+      });
+
+      useEffect(() => {
+        try { localStorage.setItem(PARAMS_KEY, JSON.stringify(params)); } catch (_) {}
+      }, [params]);
+
+      useEffect(() => {
+        try { localStorage.setItem(SERVICOS_KEY, JSON.stringify(servicos)); } catch (_) {}
+      }, [servicos]);
+
+      useEffect(() => {
+        try { localStorage.setItem(ORCAMENTOS_KEY, JSON.stringify(orcamentos)); } catch (_) {}
+      }, [orcamentos]);
+
+      const [aba, setAba] = useState("balcao");
+      const [operadoraId, setOperadoraId] = useState("capim");
+      const [modalidadeId, setModalidadeId] = useState("capim_3");
+      const [opEditId, setOpEditId] = useState("mercadopago");
+
+      const [paciente, setPaciente] = useState("");
+      const [telefone, setTelefone] = useState("");
+      const [profissional, setProfissional] = useState("Neto");
+      const [origem, setOrigem] = useState("Indicação");
+      const [dataOrcamento, setDataOrcamento] = useState(hojeISO());
+      const [ligarDia, setLigarDia] = useState("");
+      const [statusOrcamento, setStatusOrcamento] = useState("Pendente");
+      const [valorAceitoParcial, setValorAceitoParcial] = useState("");
+      const [feedback, setFeedback] = useState("");
+
+      const primeiroSrv = servicos[0] || { id: "", nome: "", valor: 0, maxDescontoPct: 15 };
+      const [itens, setItens] = useState([
+        {
+          id: 1,
+          servicoId: primeiroSrv.id,
+          descricao: primeiroSrv.nome,
+          qtd: 1,
+          valorUnit: primeiroSrv.valor
+        }
+      ]);
+
+      const [usarValorManual, setUsarValorManual] = useState(false);
+      const [valorTabelaManual, setValorTabelaManual] = useState(1500);
+      const [limiteManualPct, setLimiteManualPct] = useState(15);
+      const [valorNegociadoFinal, setValorNegociadoFinal] = useState(primeiroSrv.valor);
+      const [avisoSalvo, setAvisoSalvo] = useState("");
+
+      const [novoSrvNome, setNovoSrvNome] = useState("");
+      const [novoSrvEsp, setNovoSrvEsp] = useState("");
+      const [novoSrvValor, setNovoSrvValor] = useState("");
+      const [novoSrvDesc, setNovoSrvDesc] = useState("15");
+      const [buscaServico, setBuscaServico] = useState("");
+
+      const [filtroMes, setFiltroMes] = useState("todos");
+      const [filtroStatus, setFiltroStatus] = useState("todos");
+      const [filtroProf, setFiltroProf] = useState("todos");
+      const [buscaPaciente, setBuscaPaciente] = useState("");
+
+      const resumoItens = useMemo(
+        () => calcularLimiteItens(itens, servicos),
+        [itens, servicos]
+      );
+
+      const valorTabela = usarValorManual ? Math.max(0, Number(valorTabelaManual) || 0) : resumoItens.totalTabela;
+      const limiteProcedimentosPct = usarValorManual
+        ? Math.max(0, Math.min(100, Number(limiteManualPct) || 0))
+        : resumoItens.descontoMaxProcedimentosPct;
+
+      const opAtual = params.operadoras[operadoraId] || params.operadoras.capim;
+      const modalidadeAtual =
+        opAtual.modalidades.find((m) => m.id === modalidadeId) || opAtual.modalidades[0];
+
+      const handleTrocarOperadora = (novaOpId) => {
+        setOperadoraId(novaOpId);
+        const novaOp = params.operadoras[novaOpId];
+        if (novaOp && !novaOp.modalidades.some((m) => m.id === modalidadeId)) {
+          setModalidadeId(novaOp.modalidades[0]?.id || "");
+        }
+      };
+
+      const simulacaoBalcao = useMemo(
+        () => calcularModalidade(valorTabela, limiteProcedimentosPct, modalidadeAtual, opAtual, params),
+        [valorTabela, limiteProcedimentosPct, modalidadeAtual, opAtual, params]
+      );
+
+      const tabelaComparativa = useMemo(
+        () =>
+          opAtual.modalidades.map((mod) => ({
+            mod,
+            res: calcularModalidade(valorTabela, limiteProcedimentosPct, mod, opAtual, params)
+          })),
+        [valorTabela, limiteProcedimentosPct, opAtual, params]
+      );
+
+      const simulacaoReal = useMemo(
+        () =>
+          calcularNegociacaoReal(
+            valorTabela,
+            Number(valorNegociadoFinal) || 0,
+            simulacaoBalcao,
+            modalidadeAtual
+          ),
+        [valorTabela, valorNegociadoFinal, simulacaoBalcao, modalidadeAtual]
+      );
+
+      const adicionarItem = () => {
+        const srv = servicos[0] || { id: "", nome: "", valor: 0, maxDescontoPct: 15 };
+        setItens((prev) => [
+          ...prev,
+          { id: Date.now(), servicoId: srv.id, descricao: srv.nome, qtd: 1, valorUnit: srv.valor }
+        ]);
+      };
+
+      const selecionarServicoNoItem = (itemId, servicoId) => {
+        const srv = servicos.find((s) => s.id === servicoId);
+        setItens((prev) =>
+          prev.map((it) =>
+            it.id === itemId
+              ? {
+                  ...it,
+                  servicoId: srv ? srv.id : "",
+                  descricao: srv ? srv.nome : it.descricao,
+                  valorUnit: srv ? srv.valor : it.valorUnit
+                }
+              : it
+          )
+        );
+      };
+
+      const atualizarItem = (id, campo, valor) => {
+        setItens((prev) =>
+          prev.map((it) => (it.id === id ? { ...it, [campo]: valor } : it))
+        );
+      };
+
+      const removerItem = (id) => {
+        if (itens.length <= 1) return;
+        setItens((prev) => prev.filter((it) => it.id !== id));
+      };
+
+      const aplicarMaximoDescontoPermitido = () => {
+        setValorNegociadoFinal(Number(simulacaoBalcao.precoMinimo.toFixed(2)));
+      };
+
+      const adicionarServicoCatalogo = (e) => {
+        e.preventDefault();
+        if (!novoSrvNome.trim()) return;
+        const novo = {
+          id: `srv_${Date.now()}`,
+          nome: novoSrvNome.trim(),
+          especialidade: novoSrvEsp.trim(),
+          valor: Math.max(0, Number(novoSrvValor) || 0),
+          maxDescontoPct: Math.max(0, Math.min(100, Number(novoSrvDesc) || 0))
+        };
+        setServicos((prev) => [...prev, novo]);
+        setNovoSrvNome("");
+        setNovoSrvEsp("");
+        setNovoSrvValor("");
+        setNovoSrvDesc("15");
+      };
+
+      const atualizarServicoCatalogo = (id, campo, valor) => {
+        setServicos((prev) =>
+          prev.map((s) => {
+            if (s.id !== id) return s;
+            if (campo === "nome" || campo === "especialidade") return { ...s, [campo]: valor };
+            if (campo === "valor") return { ...s, valor: Math.max(0, Number(valor) || 0) };
+            if (campo === "maxDescontoPct") {
+              return { ...s, maxDescontoPct: Math.max(0, Math.min(100, Number(valor) || 0)) };
+            }
+            return s;
+          })
+        );
+      };
+
+      const excluirServicoCatalogo = (id) => {
+        if (servicos.length <= 1) return;
+        setServicos((prev) => prev.filter((s) => s.id !== id));
+      };
+
+      const servicosFiltrados = useMemo(() => {
+        const q = buscaServico.trim().toLowerCase();
+        if (!q) return servicos;
+        return servicos.filter(
+          (s) =>
+            (s.nome || "").toLowerCase().includes(q) ||
+            (s.especialidade || "").toLowerCase().includes(q)
+        );
+      }, [servicos, buscaServico]);
+
+      const salvarOrcamento = () => {
+        if (!paciente.trim()) {
+          alert("Informe o nome do paciente antes de salvar o orçamento.");
+          return;
+        }
+        const cobrado = Number(valorNegociadoFinal) || valorTabela;
+        let valorAceito = 0;
+        let valorRejeitado = 0;
+
+        if (statusOrcamento === "Aceito") {
+          valorAceito = cobrado;
+        } else if (statusOrcamento === "Rejeitado") {
+          valorRejeitado = cobrado;
+        } else if (statusOrcamento === "Parcial") {
+          valorAceito = Math.max(0, Number(valorAceitoParcial) || 0);
+          valorRejeitado = Math.max(0, cobrado - valorAceito);
+        }
+
+        const novoRegistro = {
+          id: Date.now(),
+          data: dataOrcamento || hojeISO(),
+          paciente: paciente.trim(),
+          telefone: telefone.trim(),
+          profissional,
+          origem,
+          itens: itens.map((it) => ({ ...it })),
+          valorTabela,
+          valorNegociado: cobrado,
+          descontoMaxPermitidoPct: simulacaoBalcao.descontoMaxPct,
+          operadora: opAtual.nome,
+          modalidade: modalidadeAtual.label,
+          parcelas: modalidadeAtual.parcelas,
+          status: statusOrcamento,
+          valorAceito,
+          valorRejeitado,
+          ligarDia,
+          feedback: feedback.trim()
+        };
+
+        setOrcamentos((prev) => [novoRegistro, ...prev]);
+        setAvisoSalvo(`Orçamento de ${novoRegistro.paciente} salvo no relatório!`);
+        setTimeout(() => setAvisoSalvo(""), 4000);
+      };
+
+      const atualizarStatusRegistro = (id, novoStatus) => {
+        setOrcamentos((prev) =>
+          prev.map((o) => {
+            if (o.id !== id) return o;
+            let aceito = o.valorAceito;
+            let rejeitado = o.valorRejeitado;
+            if (novoStatus === "Aceito") {
+              aceito = o.valorNegociado;
+              rejeitado = 0;
+            } else if (novoStatus === "Rejeitado") {
+              aceito = 0;
+              rejeitado = o.valorNegociado;
+            } else if (novoStatus === "Pendente") {
+              aceito = 0;
+              rejeitado = 0;
+            }
+            return { ...o, status: novoStatus, valorAceito: aceito, valorRejeitado: rejeitado };
+          })
+        );
+      };
+
+      const excluirRegistro = (id) => {
+        if (!confirm("Remover este orçamento do relatório?")) return;
+        setOrcamentos((prev) => prev.filter((o) => o.id !== id));
+      };
+
+      const orcamentosFiltrados = useMemo(() => {
+        return orcamentos.filter((o) => {
+          if (filtroMes !== "todos" && !o.data.startsWith(filtroMes)) return false;
+          if (filtroStatus !== "todos" && o.status !== filtroStatus) return false;
+          if (filtroProf !== "todos" && o.profissional !== filtroProf) return false;
+          if (
+            buscaPaciente.trim() &&
+            !o.paciente.toLowerCase().includes(buscaPaciente.trim().toLowerCase())
+          ) {
+            return false;
+          }
+          return true;
+        });
+      }, [orcamentos, filtroMes, filtroStatus, filtroProf, buscaPaciente]);
+
+      const resumoRelatorio = useMemo(() => {
+        const totalOrcado = orcamentosFiltrados.reduce((s, o) => s + (Number(o.valorNegociado) || 0), 0);
+        const totalAceito = orcamentosFiltrados.reduce((s, o) => s + (Number(o.valorAceito) || 0), 0);
+        const totalRejeitado = orcamentosFiltrados.reduce((s, o) => s + (Number(o.valorRejeitado) || 0), 0);
+        const totalPendente = orcamentosFiltrados
+          .filter((o) => o.status === "Pendente")
+          .reduce((s, o) => s + (Number(o.valorNegociado) || 0), 0);
+        const conversaoPct = totalOrcado > 0 ? (totalAceito / totalOrcado) * 100 : 0;
+
+        return {
+          qtd: orcamentosFiltrados.length,
+          totalOrcado,
+          totalAceito,
+          totalRejeitado,
+          totalPendente,
+          conversaoPct
+        };
+      }, [orcamentosFiltrados]);
+
+      const mesesDisponiveis = useMemo(() => {
+        const set = new Set(orcamentos.map((o) => o.data.slice(0, 7)));
+        set.add(hojeISO().slice(0, 7));
+        return Array.from(set).sort().reverse();
+      }, [orcamentos]);
+
+      const exportarCSV = () => {
+        const cabecalho = [
+          "Data",
+          "Paciente",
+          "Telefone",
+          "Profissional",
+          "Onde",
+          "Valor Tabela",
+          "Valor Negociado",
+          "Aceitos",
+          "Rejeitados",
+          "Status",
+          "Operadora",
+          "Forma Pagamento",
+          "Ligar Dia",
+          "Feedback"
+        ];
+        const linhas = orcamentosFiltrados.map((o) => [
+          o.data,
+          `"${(o.paciente || "").replace(/"/g, '""')}"`,
+          `"${(o.telefone || "").replace(/"/g, '""')}"`,
+          `"${o.profissional}"`,
+          `"${o.origem}"`,
+          o.valorTabela.toFixed(2).replace(".", ","),
+          o.valorNegociado.toFixed(2).replace(".", ","),
+          o.valorAceito.toFixed(2).replace(".", ","),
+          o.valorRejeitado.toFixed(2).replace(".", ","),
+          `"${o.status}"`,
+          `"${o.operadora}"`,
+          `"${o.modalidade}"`,
+          o.ligarDia || "",
+          `"${(o.feedback || "").replace(/"/g, '""')}"`
+        ]);
+        const csv = "\ufeff" + [cabecalho.join(";"), ...linhas.map((l) => l.join(";"))].join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `relatorio-orcamentos-${hojeISO()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      const atualizarTaxaModalidade = (opKey, modId, campo, novoValor) => {
+        const num = Math.max(0, Math.min(99.9, Number(novoValor) || 0));
+        setParams((prev) => ({
+          ...prev,
+          operadoras: {
+            ...prev.operadoras,
+            [opKey]: {
+              ...prev.operadoras[opKey],
+              modalidades: prev.operadoras[opKey].modalidades.map((m) =>
+                m.id === modId ? { ...m, [campo]: num } : m
+              )
+            }
+          }
+        }));
+      };
+
+      const restaurarPadrao = () => {
+        if (!confirm("Restaurar os 94 procedimentos da Tabela.xlsx, taxas e parâmetros padrão?")) return;
+        setParams(DEFAULT_PARAMS);
+        setServicos(DEFAULT_SERVICOS);
+        setOperadoraId("capim");
+        setModalidadeId("capim_3");
+        localStorage.removeItem(PARAMS_KEY);
+        localStorage.removeItem(SERVICOS_KEY);
+      };
+
+      const opEdit = params.operadoras[opEditId] || params.operadoras.mercadopago;
+
+      return (
+        <div className="min-h-screen bg-slate-50 text-slate-900 pb-14">
+          <header className="bg-slate-900 text-white border-b border-slate-800 no-print">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+                  Clínica Odontológica • Atendimento & Orçamentos
+                </div>
+                <h1 className="text-xl sm:text-2xl font-bold mt-0.5">
+                  Gerador de Orçamentos e Simulador de Descontos
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-300 mt-1">
+                  {servicos.length} procedimentos cadastrados • Teto à vista: {fmtPct(params.tetoAVistaPct)} • Capim, Mercado Pago e Cielo
+                </p>
+              </div>
+              <nav className="flex flex-wrap gap-2">
+                {[
+                  { id: "balcao", label: "Orçamento & Simulador" },
+                  { id: "real", label: "Simulador Real" },
+                  { id: "relatorio", label: `Relatório (${orcamentos.length})` },
+                  { id: "servicos", label: `Serviços (${servicos.length})` },
+                  { id: "parametros", label: "Taxas e Parâmetros" }
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => setAba(item.id)}
+                    className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
+                      aba === item.id
+                        ? "bg-emerald-500 text-slate-950 shadow-sm"
+                        : "bg-slate-800 text-slate-200 hover:bg-slate-700"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </nav>
+            </div>
+          </header>
+
+          <main className="max-w-7xl mx-auto px-4 sm:px-6 mt-6 space-y-6">
+            {avisoSalvo && (
+              <div className="rounded-xl bg-emerald-600 text-white px-4 py-3 text-sm font-semibold shadow no-print flex items-center justify-between">
+                <span>{avisoSalvo}</span>
+                <button
+                  onClick={() => setAba("relatorio")}
+                  className="underline text-xs font-bold ml-4"
+                >
+                  Ver Relatório →
+                </button>
+              </div>
+            )}
+
+            {aba === "balcao" && (
+              <div className="space-y-6">
+                <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                      <h2 className="text-lg font-bold text-slate-900">
+                        Gerador de Orçamento do Paciente
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        Escolha os serviços da tabela para puxar o valor automaticamente e confira o desconto máximo permitido
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2 no-print">
+                      <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300"
+                      >
+                        Imprimir / PDF Paciente
+                      </button>
+                      <button
+                        type="button"
+                        onClick={salvarOrcamento}
+                        className="px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
+                      >
+                        Salvar Orçamento no Relatório
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                    <div className="lg:col-span-2">
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Paciente *
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Nome completo do paciente"
+                        value={paciente}
+                        onChange={(e) => setPaciente(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        WhatsApp / Telefone
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="(15) 99999-9999"
+                        value={telefone}
+                        onChange={(e) => setTelefone(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Profissional
+                      </label>
+                      <select
+                        value={profissional}
+                        onChange={(e) => setProfissional(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white"
+                      >
+                        {PROFISSIONAIS_PADRAO.map((p) => (
+                          <option key={p} value={p}>{p}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Onde (Origem)
+                      </label>
+                      <select
+                        value={origem}
+                        onChange={(e) => setOrigem(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white"
+                      >
+                        {ORIGENS_PADRAO.map((o) => (
+                          <option key={o} value={o}>{o}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Data
+                      </label>
+                      <input
+                        type="date"
+                        value={dataOrcamento}
+                        onChange={(e) => setDataOrcamento(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                        Procedimentos / Itens do Orçamento
+                      </span>
+                      <div className="flex items-center gap-3 no-print">
+                        <label className="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={usarValorManual}
+                            onChange={(e) => setUsarValorManual(e.target.checked)}
+                          />
+                          Digitar valor manual
+                        </label>
+                        {!usarValorManual && (
+                          <button
+                            type="button"
+                            onClick={adicionarItem}
+                            className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800"
+                          >
+                            + Adicionar Procedimento
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {!usarValorManual ? (
+                      <div className="space-y-2">
+                        {itens.map((item, idx) => {
+                          const srvAtual = servicos.find((s) => s.id === item.servicoId);
+                          return (
+                            <div key={item.id} className="grid grid-cols-12 gap-2 items-center">
+                              <div className="col-span-6 sm:col-span-6">
+                                <select
+                                  value={item.servicoId || ""}
+                                  onChange={(e) => selecionarServicoNoItem(item.id, e.target.value)}
+                                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold"
+                                >
+                                  <option value="">Selecione um procedimento ({idx + 1})...</option>
+                                  {servicos.map((s) => (
+                                    <option key={s.id} value={s.id}>
+                                      {s.nome} — {fmtBRL(s.valor)} (até {fmtPct(s.maxDescontoPct)} desc.)
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div className="col-span-2">
+                                <input
+                                  type="number"
+                                  min="1"
+                                  value={item.qtd}
+                                  onChange={(e) => atualizarItem(item.id, "qtd", e.target.value)}
+                                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm text-center font-semibold"
+                                  title="Quantidade"
+                                />
+                              </div>
+                              <div className="col-span-3 sm:col-span-3">
+                                <input
+                                  type="number"
+                                  min="0"
+                                  step="10"
+                                  value={item.valorUnit}
+                                  onChange={(e) => atualizarItem(item.id, "valorUnit", e.target.value)}
+                                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-bold text-right"
+                                  title="Valor unitário (R$)"
+                                />
+                              </div>
+                              <div className="col-span-1 text-right no-print">
+                                <button
+                                  type="button"
+                                  onClick={() => removerItem(item.id)}
+                                  className="text-xs font-bold text-rose-600 hover:text-rose-800 px-2 py-1"
+                                  title="Remover item"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+                              {srvAtual && (
+                                <div className="col-span-12 text-[11px] text-slate-500 pl-1">
+                                  {srvAtual.especialidade ? `${srvAtual.especialidade} • ` : ""}
+                                  Limite do serviço: até <strong>{fmtPct(srvAtual.maxDescontoPct)}</strong> de desconto
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
+                        <div>
+                          <label className="block text-xs text-slate-500 mb-1">Valor de Tabela Manual (R$)</label>
+                          <input
+                            type="number"
+                            min="0"
+                            step="10"
+                            value={valorTabelaManual}
+                            onChange={(e) => setValorTabelaManual(e.target.value)}
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base font-bold"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs text-slate-500 mb-1">Limite de Desconto (%)</label>
+                          <input
+                            type="number"
+                            min="0"
+                            max="100"
+                            step="0.5"
+                            value={limiteManualPct}
+                            onChange={(e) => setLimiteManualPct(e.target.value)}
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base font-bold"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Operadora / Maquininha
+                      </label>
+                      <select
+                        value={operadoraId}
+                        onChange={(e) => handleTrocarOperadora(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white"
+                      >
+                        <option value="capim">Capim (até 21x)</option>
+                        <option value="mercadopago">Mercado Pago (até 12x)</option>
+                        <option value="cielo">Cielo (até 11x)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Forma de Pagamento
+                      </label>
+                      <select
+                        value={modalidadeAtual.id}
+                        onChange={(e) => setModalidadeId(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white"
+                      >
+                        {opAtual.modalidades.map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Valor Final Proposto (R$)
+                      </label>
+                      <div className="flex gap-1.5">
+                        <input
+                          type="number"
+                          min="0"
+                          step="10"
+                          value={valorNegociadoFinal}
+                          onChange={(e) => setValorNegociadoFinal(e.target.value)}
+                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-extrabold text-slate-900"
+                        />
+                        <button
+                          type="button"
+                          onClick={aplicarMaximoDescontoPermitido}
+                          className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 whitespace-nowrap no-print"
+                          title="Aplicar o valor mínimo permitido com o desconto máximo"
+                        >
+                          Desc. Máx.
+                        </button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Status do Orçamento
+                      </label>
+                      <select
+                        value={statusOrcamento}
+                        onChange={(e) => setStatusOrcamento(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white"
+                      >
+                        <option value="Pendente">Pendente / Em negociação</option>
+                        <option value="Aceito">Aceito (100%)</option>
+                        <option value="Parcial">Aceito Parcial</option>
+                        <option value="Rejeitado">Rejeitado</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 no-print">
+                    {statusOrcamento === "Parcial" && (
+                      <div>
+                        <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                          Valor Fechado / Aceito (R$)
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          value={valorAceitoParcial}
+                          onChange={(e) => setValorAceitoParcial(e.target.value)}
+                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
+                        />
+                      </div>
+                    )}
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Ligar Dia (Follow-up)
+                      </label>
+                      <input
+                        type="date"
+                        value={ligarDia}
+                        onChange={(e) => setLigarDia(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <div className={statusOrcamento === "Parcial" ? "" : "sm:col-span-2"}>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Feedback / Observação
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Ex: Em negociação com a família, pedido de RX, agendado para sábado..."
+                        value={feedback}
+                        onChange={(e) => setFeedback(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                      />
+                    </div>
+                  </div>
+                </section>
+
+                <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div className="text-xs font-semibold uppercase text-slate-500">Valor Total de Tabela</div>
+                    <div className="text-2xl font-extrabold text-slate-900 mt-1">
+                      {fmtBRL(valorTabela)}
+                    </div>
+                    <div className="text-xs text-slate-500 mt-1">
+                      {usarValorManual ? "Valor manual" : `${itens.length} item(ns) no orçamento`}
+                    </div>
+                  </div>
+
+                  <div className="bg-emerald-50 rounded-2xl border border-emerald-200 p-5 shadow-sm">
+                    <div className="text-xs font-semibold uppercase text-emerald-800">Desconto Máximo que Podemos Chegar</div>
+                    <div className="text-2xl font-extrabold text-emerald-700 mt-1">
+                      {fmtBRL(simulacaoBalcao.descontoMaxValor)}
+                    </div>
+                    <div className="text-xs text-emerald-800 font-semibold mt-1">
+                      Até {fmtPct(simulacaoBalcao.descontoMaxPct)} de desconto
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div className="text-xs font-semibold uppercase text-slate-500">Valor Mínimo Final (com Desc. Máx.)</div>
+                    <div className="text-2xl font-extrabold text-slate-900 mt-1">
+                      {fmtBRL(simulacaoBalcao.precoMinimo)}
+                    </div>
+                    <div className="text-xs text-slate-500 mt-1">
+                      Parcela mín.: {fmtBRL(simulacaoBalcao.valorParcelaMin)} ({modalidadeAtual.parcelas}x)
+                    </div>
+                  </div>
+
+                  <div className="bg-slate-900 text-white rounded-2xl p-5 shadow-sm">
+                    <div className="text-xs font-semibold uppercase text-emerald-300">Valor Final Proposto</div>
+                    <div className="text-2xl font-extrabold text-emerald-400 mt-1">
+                      {fmtBRL(simulacaoReal.totalPacienteComJuros)}
+                    </div>
+                    <div className="text-xs text-slate-300 mt-1">
+                      {modalidadeAtual.parcelas}x de {fmtBRL(simulacaoReal.parcelaRealPaciente)} • Desc. {fmtPct(simulacaoReal.descontoConcedidoPct)}
                     </div>
                   </div>
                 </section>
