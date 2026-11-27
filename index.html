@@ -22,6 +22,7 @@
   <script type="text/babel">
     const { useState, useMemo, useEffect } = React;
 
+    const PARCELA_MINIMA_BRL = 100;
     const PARAMS_KEY = "clinica_politica_vendas_params_v4";
     const SERVICOS_KEY = "clinica_catalogo_servicos_v4";
     const ORCAMENTOS_KEY = "clinica_orcamentos_salvos_v4";
@@ -1007,14 +1008,38 @@
         : resumoItens.descontoMaxProcedimentosPct;
 
       const opAtual = params.operadoras[operadoraId] || params.operadoras.capim;
+      const modalidadesPermitidas = useMemo(
+        () =>
+          opAtual.modalidades.filter(
+            (m) => m.parcelas <= 1 || valorTabela / m.parcelas >= PARCELA_MINIMA_BRL
+          ),
+        [opAtual, valorTabela]
+      );
+
       const modalidadeAtual =
-        opAtual.modalidades.find((m) => m.id === modalidadeId) || opAtual.modalidades[0];
+        modalidadesPermitidas.find((m) => m.id === modalidadeId) ||
+        modalidadesPermitidas[0] ||
+        opAtual.modalidades[0];
+
+      useEffect(() => {
+        if (
+          modalidadesPermitidas.length > 0 &&
+          !modalidadesPermitidas.some((m) => m.id === modalidadeId)
+        ) {
+          setModalidadeId(modalidadesPermitidas[0].id);
+        }
+      }, [modalidadesPermitidas, modalidadeId]);
 
       const handleTrocarOperadora = (novaOpId) => {
         setOperadoraId(novaOpId);
         const novaOp = params.operadoras[novaOpId];
-        if (novaOp && !novaOp.modalidades.some((m) => m.id === modalidadeId)) {
-          setModalidadeId(novaOp.modalidades[0]?.id || "");
+        if (novaOp) {
+          const permitidasNovaOp = novaOp.modalidades.filter(
+            (m) => m.parcelas <= 1 || valorTabela / m.parcelas >= PARCELA_MINIMA_BRL
+          );
+          if (!permitidasNovaOp.some((m) => m.id === modalidadeId)) {
+            setModalidadeId(permitidasNovaOp[0]?.id || novaOp.modalidades[0]?.id || "");
+          }
         }
       };
 
@@ -1025,11 +1050,11 @@
 
       const tabelaComparativa = useMemo(
         () =>
-          opAtual.modalidades.map((mod) => ({
+          modalidadesPermitidas.map((mod) => ({
             mod,
             res: calcularModalidade(valorTabela, limiteProcedimentosPct, mod, opAtual, params)
           })),
-        [valorTabela, limiteProcedimentosPct, opAtual, params]
+        [modalidadesPermitidas, valorTabela, limiteProcedimentosPct, opAtual, params]
       );
 
       const simulacaoReal = useMemo(
@@ -1486,7 +1511,6 @@
                     {!usarValorManual ? (
                       <div className="space-y-2">
                         {itens.map((item, idx) => {
-                          const srvAtual = servicos.find((s) => s.id === item.servicoId);
                           return (
                             <div key={item.id} className="grid grid-cols-12 gap-2 items-center">
                               <div className="col-span-6 sm:col-span-6">
@@ -1498,7 +1522,7 @@
                                   <option value="">Selecione um procedimento ({idx + 1})...</option>
                                   {servicos.map((s) => (
                                     <option key={s.id} value={s.id}>
-                                      {s.nome} — {fmtBRL(s.valor)} (até {fmtPct(s.maxDescontoPct)} desc.)
+                                      {s.nome} — {fmtBRL(s.valor)}
                                     </option>
                                   ))}
                                 </select>
@@ -1534,12 +1558,6 @@
                                   ✕
                                 </button>
                               </div>
-                              {srvAtual && (
-                                <div className="col-span-12 text-[11px] text-slate-500 pl-1">
-                                  {srvAtual.especialidade ? `${srvAtual.especialidade} • ` : ""}
-                                  Limite do serviço: até <strong>{fmtPct(srvAtual.maxDescontoPct)}</strong> de desconto
-                                </div>
-                              )}
                             </div>
                           );
                         })}
@@ -1598,7 +1616,7 @@
                         onChange={(e) => setModalidadeId(e.target.value)}
                         className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white"
                       >
-                        {opAtual.modalidades.map((m) => (
+                        {modalidadesPermitidas.map((m) => (
                           <option key={m.id} value={m.id}>
                             {m.label}
                           </option>
@@ -1736,7 +1754,7 @@
                       Desconto Máximo por Forma de Pagamento — {opAtual.nome}
                     </h2>
                     <p className="text-xs text-slate-500">
-                      Clique em uma linha para selecionar a forma de pagamento no orçamento
+                      Clique em uma linha para selecionar a forma de pagamento no orçamento • Parcela mínima de {fmtBRL(PARCELA_MINIMA_BRL)}
                     </p>
                   </div>
                   <div className="overflow-x-auto">
@@ -1748,7 +1766,6 @@
                           <th className="py-2.5 px-3 font-semibold">Desconto Máx. (%)</th>
                           <th className="py-2.5 px-3 font-semibold">Valor Mínimo Final</th>
                           <th className="py-2.5 px-3 font-semibold">Parcela Mín.</th>
-                          <th className="py-2.5 px-3 font-semibold">Regra</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -1773,17 +1790,6 @@
                               </td>
                               <td className="py-2.5 px-3 whitespace-nowrap font-bold">{fmtBRL(res.precoMinimo)}</td>
                               <td className="py-2.5 px-3 whitespace-nowrap">{fmtBRL(res.valorParcelaMin)}</td>
-                              <td className="py-2.5 px-3 whitespace-nowrap">
-                                <span
-                                  className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold ${
-                                    res.statusTipo === "ok"
-                                      ? "bg-emerald-100 text-emerald-800"
-                                      : "bg-amber-100 text-amber-900"
-                                  }`}
-                                >
-                                  {res.statusTexto}
-                                </span>
-                              </td>
                             </tr>
                           );
                         })}
@@ -1820,7 +1826,7 @@
                       onChange={(e) => setModalidadeId(e.target.value)}
                       className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white"
                     >
-                      {opAtual.modalidades.map((m) => (
+                      {modalidadesPermitidas.map((m) => (
                         <option key={m.id} value={m.id}>
                           {m.label}
                         </option>
