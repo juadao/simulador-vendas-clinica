@@ -798,6 +798,48 @@
 
     const hojeISO = () => new Date().toISOString().slice(0, 10);
 
+    const fmtDataBR = (iso) => {
+      if (!iso) return "—";
+      const s = String(iso).trim();
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+      return s;
+    };
+
+    const fmtMesBR = (ym) => {
+      if (!ym) return "";
+      const m = String(ym).match(/^(\d{4})-(\d{2})$/);
+      if (m) return `${m[2]}-${m[1]}`;
+      return ym;
+    };
+
+    function calcularFinanceiroClinica(valorBruto, taxaMaqPct, irPct, repassePct) {
+      const bruto = Math.max(0, Number(valorBruto) || 0);
+      const tMaq = Math.max(0, Number(taxaMaqPct) || 0);
+      const tIr = Math.max(0, Number(irPct) || 0);
+      const tRepasse = Math.max(0, Number(repassePct) || 0);
+
+      const valorTaxaMaq = bruto * (tMaq / 100);
+      const liquidoPosTaxa = bruto - valorTaxaMaq;
+      const valorIR = liquidoPosTaxa * (tIr / 100);
+      const valorProfissional = liquidoPosTaxa * (tRepasse / 100);
+      const sobraClinica = liquidoPosTaxa - valorIR - valorProfissional;
+      const margemClinicaPct = bruto > 0 ? (sobraClinica / bruto) * 100 : 0;
+
+      return {
+        bruto,
+        taxaMaqPct: tMaq,
+        valorTaxaMaq,
+        liquidoPosTaxa,
+        irPct: tIr,
+        valorIR,
+        repassePct: tRepasse,
+        valorProfissional,
+        sobraClinica,
+        margemClinicaPct
+      };
+    }
+
     function calcularLimiteItens(itens, catalogoServicos) {
       let totalTabela = 0;
       let totalPermitidoAposProcedimento = 0;
@@ -997,6 +1039,13 @@
       const [filtroProf, setFiltroProf] = useState("todos");
       const [buscaPaciente, setBuscaPaciente] = useState("");
 
+      const [simFinValor, setSimFinValor] = useState(1500);
+      const [simFinOpId, setSimFinOpId] = useState("capim");
+      const [simFinModId, setSimFinModId] = useState("capim_3");
+      const [filtroFinMes, setFiltroFinMes] = useState("todos");
+      const [filtroFinStatus, setFiltroFinStatus] = useState("todos");
+      const [filtroFinProf, setFiltroFinProf] = useState("todos");
+
       const resumoItens = useMemo(
         () => calcularLimiteItens(itens, servicos),
         [itens, servicos]
@@ -1183,7 +1232,10 @@
           valorNegociado: cobrado,
           descontoMaxPermitidoPct: simulacaoBalcao.descontoMaxPct,
           operadora: opAtual.nome,
+          operadoraId: operadoraId,
           modalidade: modalidadeAtual.label,
+          modalidadeId: modalidadeAtual.id,
+          taxaMaqPct: Number(modalidadeAtual.taxaPct) || 0,
           parcelas: modalidadeAtual.parcelas,
           status: statusOrcamento,
           valorAceito,
@@ -1281,7 +1333,7 @@
           "Feedback"
         ];
         const linhas = orcamentosFiltrados.map((o) => [
-          o.data,
+          fmtDataBR(o.data),
           `"${(o.paciente || "").replace(/"/g, '""')}"`,
           `"${(o.telefone || "").replace(/"/g, '""')}"`,
           `"${o.profissional}"`,
@@ -1293,7 +1345,7 @@
           `"${o.status}"`,
           `"${o.operadora}"`,
           `"${o.modalidade}"`,
-          o.ligarDia || "",
+          o.ligarDia ? fmtDataBR(o.ligarDia) : "",
           `"${(o.feedback || "").replace(/"/g, '""')}"`
         ]);
         const csv = "\ufeff" + [cabecalho.join(";"), ...linhas.map((l) => l.join(";"))].join("\n");
@@ -1301,7 +1353,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `relatorio-orcamentos-${hojeISO()}.csv`;
+        a.download = `relatorio-orcamentos-${fmtDataBR(hojeISO())}.csv`;
         a.click();
         URL.revokeObjectURL(url);
       };
@@ -1332,6 +1384,81 @@
         localStorage.removeItem(SERVICOS_KEY);
       };
 
+      const simFinOp = params.operadoras[simFinOpId] || params.operadoras.capim;
+      const simFinMod =
+        simFinOp.modalidades.find((m) => m.id === simFinModId) || simFinOp.modalidades[0];
+
+      const handleTrocarSimFinOp = (novaOpId) => {
+        setSimFinOpId(novaOpId);
+        const novaOp = params.operadoras[novaOpId];
+        if (novaOp && novaOp.modalidades.length > 0) {
+          setSimFinModId(novaOp.modalidades[0].id);
+        }
+      };
+
+      const resultadoSimFin = useMemo(
+        () =>
+          calcularFinanceiroClinica(
+            simFinValor,
+            simFinMod ? simFinMod.taxaPct : 0,
+            params.irPct,
+            params.repassePct
+          ),
+        [simFinValor, simFinMod, params.irPct, params.repassePct]
+      );
+
+      const obterTaxaMaqOrcamento = (o) => {
+        if (typeof o.taxaMaqPct === "number" && Number.isFinite(o.taxaMaqPct)) {
+          return o.taxaMaqPct;
+        }
+        const ops = Object.values(params.operadoras || {});
+        const opEncontrada = ops.find(
+          (op) => op.nome.toLowerCase() === (o.operadora || "").toLowerCase()
+        );
+        if (opEncontrada) {
+          const modEncontrada = opEncontrada.modalidades.find(
+            (m) => m.id === o.modalidadeId || m.label.toLowerCase() === (o.modalidade || "").toLowerCase()
+          );
+          if (modEncontrada) return Number(modEncontrada.taxaPct) || 0;
+        }
+        return 0;
+      };
+
+      const financeiroDetalhado = useMemo(() => {
+        return orcamentos
+          .filter((o) => {
+            if (filtroFinMes !== "todos" && !o.data.startsWith(filtroFinMes)) return false;
+            if (filtroFinStatus !== "todos" && o.status !== filtroFinStatus) return false;
+            if (filtroFinProf !== "todos" && o.profissional !== filtroFinProf) return false;
+            return true;
+          })
+          .map((o) => {
+            const taxaMaq = obterTaxaMaqOrcamento(o);
+            const fin = calcularFinanceiroClinica(
+              o.valorNegociado,
+              taxaMaq,
+              params.irPct,
+              params.repassePct
+            );
+            return { ...o, fin };
+          });
+      }, [orcamentos, filtroFinMes, filtroFinStatus, filtroFinProf, params]);
+
+      const totaisFinanceiro = useMemo(() => {
+        return financeiroDetalhado.reduce(
+          (acc, item) => {
+            acc.bruto += item.fin.bruto;
+            acc.taxaMaq += item.fin.valorTaxaMaq;
+            acc.liquidoPosTaxa += item.fin.liquidoPosTaxa;
+            acc.ir += item.fin.valorIR;
+            acc.profissional += item.fin.valorProfissional;
+            acc.sobraClinica += item.fin.sobraClinica;
+            return acc;
+          },
+          { bruto: 0, taxaMaq: 0, liquidoPosTaxa: 0, ir: 0, profissional: 0, sobraClinica: 0 }
+        );
+      }, [financeiroDetalhado]);
+
       const opEdit = params.operadoras[opEditId] || params.operadoras.mercadopago;
 
       return (
@@ -1350,6 +1477,7 @@
                 {[
                   { id: "balcao", label: "Orçamento & Simulador" },
                   { id: "relatorio", label: `Relatório (${orcamentos.length})` },
+                  { id: "financeiro", label: "Financeiro" },
                   { id: "servicos", label: `Serviços (${servicos.length})` },
                   { id: "parametros", label: "Taxas e Parâmetros" }
                 ].map((item) => (
@@ -1467,14 +1595,29 @@
                     </div>
                     <div>
                       <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Data
+                        Data (dd-mm-aaaa)
                       </label>
-                      <input
-                        type="date"
-                        value={dataOrcamento}
-                        onChange={(e) => setDataOrcamento(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                      />
+                      <div className="relative flex items-center">
+                        <input
+                          type="text"
+                          placeholder="dd-mm-aaaa"
+                          value={fmtDataBR(dataOrcamento)}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            const m = raw.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+                            if (m) setDataOrcamento(`${m[3]}-${m[2]}-${m[1]}`);
+                            else setDataOrcamento(raw);
+                          }}
+                          className="w-full rounded-xl border border-slate-300 px-3 py-2 pr-9 text-sm font-medium"
+                        />
+                        <input
+                          type="date"
+                          value={/^\d{4}-\d{2}-\d{2}$/.test(dataOrcamento) ? dataOrcamento : ""}
+                          onChange={(e) => setDataOrcamento(e.target.value)}
+                          className="absolute right-2 w-5 h-5 opacity-60 cursor-pointer"
+                          title="Selecionar no calendário"
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -1678,14 +1821,29 @@
                     )}
                     <div>
                       <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Ligar Dia (Follow-up)
+                        Ligar Dia (dd-mm-aaaa)
                       </label>
-                      <input
-                        type="date"
-                        value={ligarDia}
-                        onChange={(e) => setLigarDia(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                      />
+                      <div className="relative flex items-center">
+                        <input
+                          type="text"
+                          placeholder="dd-mm-aaaa"
+                          value={ligarDia ? fmtDataBR(ligarDia) : ""}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            const m = raw.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+                            if (m) setLigarDia(`${m[3]}-${m[2]}-${m[1]}`);
+                            else setLigarDia(raw);
+                          }}
+                          className="w-full rounded-xl border border-slate-300 px-3 py-2 pr-9 text-sm"
+                        />
+                        <input
+                          type="date"
+                          value={/^\d{4}-\d{2}-\d{2}$/.test(ligarDia) ? ligarDia : ""}
+                          onChange={(e) => setLigarDia(e.target.value)}
+                          className="absolute right-2 w-5 h-5 opacity-60 cursor-pointer"
+                          title="Selecionar no calendário"
+                        />
+                      </div>
                     </div>
                     <div className={statusOrcamento === "Parcial" ? "" : "sm:col-span-2"}>
                       <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
@@ -1839,7 +1997,7 @@
                       >
                         <option value="todos">Todos os meses</option>
                         {mesesDisponiveis.map((m) => (
-                          <option key={m} value={m}>{m}</option>
+                          <option key={m} value={m}>{fmtMesBR(m)}</option>
                         ))}
                       </select>
                     </div>
@@ -1920,7 +2078,7 @@
                         <tbody className="divide-y divide-slate-100">
                           {orcamentosFiltrados.map((o) => (
                             <tr key={o.id} className="hover:bg-slate-50">
-                              <td className="py-2.5 px-3 whitespace-nowrap">{o.data}</td>
+                              <td className="py-2.5 px-3 whitespace-nowrap">{fmtDataBR(o.data)}</td>
                               <td className="py-2.5 px-3 font-semibold text-slate-900">
                                 {o.paciente}
                                 {o.telefone && <div className="text-xs font-normal text-slate-500">{o.telefone}</div>}
@@ -1949,7 +2107,7 @@
                                   <option value="Rejeitado">Rejeitado</option>
                                 </select>
                               </td>
-                              <td className="py-2.5 px-3 whitespace-nowrap text-xs">{o.ligarDia || "—"}</td>
+                              <td className="py-2.5 px-3 whitespace-nowrap text-xs">{o.ligarDia ? fmtDataBR(o.ligarDia) : "—"}</td>
                               <td className="py-2.5 px-3 text-xs text-slate-600 max-w-xs">{o.feedback || "—"}</td>
                               <td className="py-2.5 px-3 text-right">
                                 <button
@@ -1958,6 +2116,297 @@
                                 >
                                   Excluir
                                 </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+              </div>
+            )}
+
+            {aba === "financeiro" && (
+              <div className="space-y-6">
+                {/* Simulador Rápido (sem salvar) */}
+                <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+                  <div className="border-b border-slate-100 pb-3">
+                    <h2 className="text-lg font-bold text-slate-900">
+                      Simulador Rápido Financeiro (Orçamento Teste — Sem Salvar)
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      Informe o valor e a forma de pagamento / parcelas para ver quanto sobra líquido para a clínica após taxa da maquininha, IR ({fmtPct(params.irPct)}) e repasse do profissional ({fmtPct(params.repassePct)})
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Valor do Orçamento Teste (R$)
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="10"
+                        value={simFinValor}
+                        onChange={(e) => setSimFinValor(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base font-extrabold text-slate-900"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Operadora / Maquininha
+                      </label>
+                      <select
+                        value={simFinOpId}
+                        onChange={(e) => handleTrocarSimFinOp(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white"
+                      >
+                        <option value="capim">Capim</option>
+                        <option value="mercadopago">Mercado Pago</option>
+                        <option value="cielo">Cielo</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Forma de Pagamento / Parcelas (x)
+                      </label>
+                      <select
+                        value={simFinMod ? simFinMod.id : ""}
+                        onChange={(e) => setSimFinModId(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white"
+                      >
+                        {simFinOp.modalidades.map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.label} (Taxa: {fmtPct(m.taxaPct)})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
+                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                      <div className="text-xs font-semibold uppercase text-slate-500">Valor Cobrado</div>
+                      <div className="text-xl font-extrabold text-slate-900 mt-1">
+                        {fmtBRL(resultadoSimFin.bruto)}
+                      </div>
+                      <div className="text-xs text-slate-500 mt-1">
+                        {simFinMod ? simFinMod.label : ""}
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4">
+                      <div className="text-xs font-semibold uppercase text-rose-800">
+                        Taxa Maquininha ({fmtPct(resultadoSimFin.taxaMaqPct)})
+                      </div>
+                      <div className="text-xl font-extrabold text-rose-700 mt-1">
+                        - {fmtBRL(resultadoSimFin.valorTaxaMaq)}
+                      </div>
+                      <div className="text-xs text-rose-800/80 mt-1">
+                        Líquido pós-taxa: {fmtBRL(resultadoSimFin.liquidoPosTaxa)}
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+                      <div className="text-xs font-semibold uppercase text-amber-800">
+                        IR ({fmtPct(resultadoSimFin.irPct)})
+                      </div>
+                      <div className="text-xl font-extrabold text-amber-800 mt-1">
+                        - {fmtBRL(resultadoSimFin.valorIR)}
+                      </div>
+                      <div className="text-xs text-amber-800/80 mt-1">
+                        Sobre líquido pós-taxa
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4">
+                      <div className="text-xs font-semibold uppercase text-indigo-800">
+                        Profissional ({fmtPct(resultadoSimFin.repassePct)})
+                      </div>
+                      <div className="text-xl font-extrabold text-indigo-800 mt-1">
+                        - {fmtBRL(resultadoSimFin.valorProfissional)}
+                      </div>
+                      <div className="text-xs text-indigo-800/80 mt-1">
+                        Repasse do dentista
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl bg-slate-900 text-white p-4 shadow-sm">
+                      <div className="text-xs font-semibold uppercase text-emerald-300">
+                        Sobra Líquida Clínica
+                      </div>
+                      <div className="text-2xl font-extrabold text-emerald-400 mt-1">
+                        {fmtBRL(resultadoSimFin.sobraClinica)}
+                      </div>
+                      <div className="text-xs text-slate-300 mt-1">
+                        Margem líquida: {fmtPct(resultadoSimFin.margemClinicaPct)}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Resumo Consolidado dos Orçamentos Filtrados */}
+                <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                  <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div className="text-xs font-semibold uppercase text-slate-500">
+                      Faturamento Bruto ({financeiroDetalhado.length})
+                    </div>
+                    <div className="text-xl font-extrabold text-slate-900 mt-1">
+                      {fmtBRL(totaisFinanceiro.bruto)}
+                    </div>
+                  </div>
+                  <div className="bg-rose-50 rounded-2xl border border-rose-200 p-4 shadow-sm">
+                    <div className="text-xs font-semibold uppercase text-rose-800">Total Taxas Maquininha</div>
+                    <div className="text-xl font-extrabold text-rose-800 mt-1">
+                      - {fmtBRL(totaisFinanceiro.taxaMaq)}
+                    </div>
+                  </div>
+                  <div className="bg-amber-50 rounded-2xl border border-amber-200 p-4 shadow-sm">
+                    <div className="text-xs font-semibold uppercase text-amber-800">
+                      Total IR ({fmtPct(params.irPct)})
+                    </div>
+                    <div className="text-xl font-extrabold text-amber-900 mt-1">
+                      - {fmtBRL(totaisFinanceiro.ir)}
+                    </div>
+                  </div>
+                  <div className="bg-indigo-50 rounded-2xl border border-indigo-200 p-4 shadow-sm">
+                    <div className="text-xs font-semibold uppercase text-indigo-800">
+                      Total Profissional ({fmtPct(params.repassePct)})
+                    </div>
+                    <div className="text-xl font-extrabold text-indigo-900 mt-1">
+                      - {fmtBRL(totaisFinanceiro.profissional)}
+                    </div>
+                  </div>
+                  <div className="bg-emerald-600 text-white rounded-2xl p-4 shadow-sm">
+                    <div className="text-xs font-semibold uppercase text-emerald-100">Sobra Total Clínica</div>
+                    <div className="text-xl font-extrabold text-white mt-1">
+                      {fmtBRL(totaisFinanceiro.sobraClinica)}
+                    </div>
+                  </div>
+                </section>
+
+                {/* Filtros da Tabela Financeira */}
+                <section className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Mês</label>
+                      <select
+                        value={filtroFinMes}
+                        onChange={(e) => setFiltroFinMes(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                      >
+                        <option value="todos">Todos os meses</option>
+                        {mesesDisponiveis.map((m) => (
+                          <option key={m} value={m}>{fmtMesBR(m)}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Status</label>
+                      <select
+                        value={filtroFinStatus}
+                        onChange={(e) => setFiltroFinStatus(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                      >
+                        <option value="todos">Todos</option>
+                        <option value="Aceito">Aceito</option>
+                        <option value="Parcial">Parcial</option>
+                        <option value="Pendente">Pendente</option>
+                        <option value="Rejeitado">Rejeitado</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Profissional</label>
+                      <select
+                        value={filtroFinProf}
+                        onChange={(e) => setFiltroFinProf(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                      >
+                        <option value="todos">Todos</option>
+                        {PROFISSIONAIS_PADRAO.map((p) => (
+                          <option key={p} value={p}>{p}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Detalhamento Financeiro por Orçamento */}
+                <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                  <div className="mb-3">
+                    <h2 className="text-base font-bold text-slate-900">
+                      Detalhamento Financeiro por Orçamento Feito
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      Desmembramento de taxa da operadora, IR ({fmtPct(params.irPct)}), repasse do profissional ({fmtPct(params.repassePct)}) e sobra líquida da clínica
+                    </p>
+                  </div>
+
+                  {financeiroDetalhado.length === 0 ? (
+                    <div className="text-center py-10 text-sm text-slate-500">
+                      Nenhum orçamento encontrado para exibir o detalhamento financeiro. Salve um orçamento na aba <strong>Orçamento & Simulador</strong> ou ajuste os filtros acima.
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                          <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                            <th className="py-2.5 px-3 font-semibold">Data</th>
+                            <th className="py-2.5 px-3 font-semibold">Paciente</th>
+                            <th className="py-2.5 px-3 font-semibold">Profissional</th>
+                            <th className="py-2.5 px-3 font-semibold">Status</th>
+                            <th className="py-2.5 px-3 font-semibold">Forma Pagamento</th>
+                            <th className="py-2.5 px-3 font-semibold">Valor Orçamento</th>
+                            <th className="py-2.5 px-3 font-semibold">Taxa Maq.</th>
+                            <th className="py-2.5 px-3 font-semibold">IR ({fmtPct(params.irPct)})</th>
+                            <th className="py-2.5 px-3 font-semibold">Profissional ({fmtPct(params.repassePct)})</th>
+                            <th className="py-2.5 px-3 font-semibold">Sobra Clínica</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {financeiroDetalhado.map((o) => (
+                            <tr key={o.id} className="hover:bg-slate-50">
+                              <td className="py-2.5 px-3 whitespace-nowrap">{fmtDataBR(o.data)}</td>
+                              <td className="py-2.5 px-3 font-semibold text-slate-900">{o.paciente}</td>
+                              <td className="py-2.5 px-3 whitespace-nowrap">{o.profissional}</td>
+                              <td className="py-2.5 px-3 whitespace-nowrap">
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                                    o.status === "Aceito"
+                                      ? "bg-emerald-100 text-emerald-800"
+                                      : o.status === "Parcial"
+                                      ? "bg-sky-100 text-sky-800"
+                                      : o.status === "Rejeitado"
+                                      ? "bg-rose-100 text-rose-800"
+                                      : "bg-amber-100 text-amber-800"
+                                  }`}
+                                >
+                                  {o.status}
+                                </span>
+                              </td>
+                              <td className="py-2.5 px-3 whitespace-nowrap text-xs">
+                                <span className="font-semibold">{o.operadora}</span> • {o.modalidade}
+                              </td>
+                              <td className="py-2.5 px-3 whitespace-nowrap font-bold text-slate-900">
+                                {fmtBRL(o.fin.bruto)}
+                              </td>
+                              <td className="py-2.5 px-3 whitespace-nowrap text-rose-700">
+                                - {fmtBRL(o.fin.valorTaxaMaq)}{" "}
+                                <span className="text-xs text-slate-400">({fmtPct(o.fin.taxaMaqPct)})</span>
+                              </td>
+                              <td className="py-2.5 px-3 whitespace-nowrap text-amber-800">
+                                - {fmtBRL(o.fin.valorIR)}
+                              </td>
+                              <td className="py-2.5 px-3 whitespace-nowrap text-indigo-800">
+                                - {fmtBRL(o.fin.valorProfissional)}
+                              </td>
+                              <td className="py-2.5 px-3 whitespace-nowrap font-extrabold text-emerald-700">
+                                {fmtBRL(o.fin.sobraClinica)}{" "}
+                                <span className="text-xs font-normal text-slate-500">
+                                  ({fmtPct(o.fin.margemClinicaPct)})
+                                </span>
                               </td>
                             </tr>
                           ))}
@@ -2154,7 +2603,7 @@
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                       <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
                         Teto Máximo à Vista — Dinheiro / PIX (%)
@@ -2164,6 +2613,30 @@
                         step="0.01"
                         value={params.tetoAVistaPct}
                         onChange={(e) => setParams((p) => ({ ...p, tetoAVistaPct: Number(e.target.value) || 0 }))}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Imposto de Renda — IR (%)
+                      </label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={params.irPct}
+                        onChange={(e) => setParams((p) => ({ ...p, irPct: Number(e.target.value) || 0 }))}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Repasse do Profissional (%)
+                      </label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={params.repassePct}
+                        onChange={(e) => setParams((p) => ({ ...p, repassePct: Number(e.target.value) || 0 }))}
                         className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
                       />
                     </div>
