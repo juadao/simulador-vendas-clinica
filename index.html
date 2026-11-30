@@ -9,9 +9,7 @@
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <style>
-    body {
-      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
+    body { font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
@@ -24,26 +22,15 @@
   <script type="text/babel">
     const { useState, useMemo, useEffect } = React;
 
-    // Constantes de política comercial e chaves de armazenamento local
     const PARCELA_MINIMA_BRL = 100;
-    const PARAMS_KEY = "clinica_politica_vendas_params_v5";
-    const SERVICOS_KEY = "clinica_catalogo_servicos_v5";
-    const ORCAMENTOS_KEY = "clinica_orcamentos_salvos_v5";
+    const PARAMS_KEY = "clinica_politica_vendas_params_v7";
+    const SERVICOS_KEY = "clinica_catalogo_servicos_v7";
+    const ORCAMENTOS_KEY = "clinica_orcamentos_salvos_v7";
 
     const PROFISSIONAIS_PADRAO = ["Neto", "Pamella", "Ana Júlia", "Miriam", "Mariana", "Vinícius"];
     const CONSULTORES_OPCOES = ["Julia", "Dani", "Neto", "Mari"];
-    const ORIGENS_PADRAO = [
-      "Indicação",
-      "Paciente",
-      "Fachada",
-      "Instagram",
-      "Facebook",
-      "Google",
-      "Rádio",
-      "Convênio",
-      "Panfleto",
-      "Outro"
-    ];
+    const ORIGENS_PADRAO = ["Indicação", "Paciente", "Fachada", "Instagram", "Facebook", "Google", "Rádio", "Convênio", "Panfleto", "Outro"];
+    const MESES_NOMES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 
     const DEFAULT_SERVICOS = [
       { id: "srv_1", nome: "Avaliação Odontológica Completa", especialidade: "Diagnóstico", valor: 180.0, maxDescontoPct: 15.0 },
@@ -97,7 +84,7 @@
         },
         mercadopago: {
           nome: "Mercado Pago",
-          descricao: "Parcelado cliente: 2,99% pago pela clínica + juros do cliente",
+          descricao: "Parcelado cliente 1x a 12x: 2,99% pago pela clínica + juros do cliente",
           parcelaReferencia: 12,
           taxaMaximaReferenciaPct: 18.02,
           travaDescontoInicioParcelas: null,
@@ -108,14 +95,21 @@
             { id: "mp_1", label: "Crédito À vista (1x)", parcelas: 1, tipo: "credito", taxaPct: 3.29, taxaClientePct: 0.0 },
             { id: "mp_2", label: "Parcelado Cliente 2x", parcelas: 2, tipo: "credito", taxaPct: 2.99, taxaClientePct: 9.64 },
             { id: "mp_3", label: "Parcelado Cliente 3x", parcelas: 3, tipo: "credito", taxaPct: 2.99, taxaClientePct: 11.23 },
+            { id: "mp_4", label: "Parcelado Cliente 4x", parcelas: 4, tipo: "credito", taxaPct: 2.99, taxaClientePct: 12.45 },
+            { id: "mp_5", label: "Parcelado Cliente 5x", parcelas: 5, tipo: "credito", taxaPct: 2.99, taxaClientePct: 13.40 },
             { id: "mp_6", label: "Parcelado Cliente 6x", parcelas: 6, tipo: "credito", taxaPct: 2.99, taxaClientePct: 14.32 },
+            { id: "mp_7", label: "Parcelado Cliente 7x", parcelas: 7, tipo: "credito", taxaPct: 2.99, taxaClientePct: 15.60 },
+            { id: "mp_8", label: "Parcelado Cliente 8x", parcelas: 8, tipo: "credito", taxaPct: 2.99, taxaClientePct: 16.90 },
+            { id: "mp_9", label: "Parcelado Cliente 9x", parcelas: 9, tipo: "credito", taxaPct: 2.99, taxaClientePct: 18.40 },
+            { id: "mp_10", label: "Parcelado Cliente 10x", parcelas: 10, tipo: "credito", taxaPct: 2.99, taxaClientePct: 20.10 },
+            { id: "mp_11", label: "Parcelado Cliente 11x", parcelas: 11, tipo: "credito", taxaPct: 2.99, taxaClientePct: 21.85 },
             { id: "mp_12", label: "Parcelado Cliente 12x", parcelas: 12, tipo: "credito", taxaPct: 2.99, taxaClientePct: 23.60 }
           ]
         },
         cielo: {
           nome: "Cielo",
-          descricao: "Crédito Parcelado Loja até 11x (taxa absorvida pela clínica)",
-          parcelaReferencia: 11,
+          descricao: "Crédito Parcelado Loja 1x a 12x (taxa absorvida pela clínica)",
+          parcelaReferencia: 12,
           taxaMaximaReferenciaPct: 18.02,
           travaDescontoInicioParcelas: null,
           modalidades: [
@@ -123,40 +117,83 @@
             { id: "cielo_pix", label: "PIX", parcelas: 1, tipo: "avista_pix", taxaPct: 0.0 },
             { id: "cielo_debito", label: "Débito", parcelas: 1, tipo: "debito", taxaPct: 0.99 },
             { id: "cielo_1", label: "Crédito à vista (1x)", parcelas: 1, tipo: "credito", taxaPct: 2.99 },
+            { id: "cielo_2", label: "Crédito Parc. Loja 2x", parcelas: 2, tipo: "credito", taxaPct: 4.19 },
             { id: "cielo_3", label: "Crédito Parc. Loja 3x", parcelas: 3, tipo: "credito", taxaPct: 4.99 },
+            { id: "cielo_4", label: "Crédito Parc. Loja 4x", parcelas: 4, tipo: "credito", taxaPct: 5.89 },
+            { id: "cielo_5", label: "Crédito Parc. Loja 5x", parcelas: 5, tipo: "credito", taxaPct: 6.79 },
             { id: "cielo_6", label: "Crédito Parc. Loja 6x", parcelas: 6, tipo: "credito", taxaPct: 7.69 },
-            { id: "cielo_10", label: "Crédito Parc. Loja 10x", parcelas: 10, tipo: "credito", taxaPct: 9.99 }
+            { id: "cielo_7", label: "Crédito Parc. Loja 7x", parcelas: 7, tipo: "credito", taxaPct: 8.39 },
+            { id: "cielo_8", label: "Crédito Parc. Loja 8x", parcelas: 8, tipo: "credito", taxaPct: 8.99 },
+            { id: "cielo_9", label: "Crédito Parc. Loja 9x", parcelas: 9, tipo: "credito", taxaPct: 9.49 },
+            { id: "cielo_10", label: "Crédito Parc. Loja 10x", parcelas: 10, tipo: "credito", taxaPct: 9.99 },
+            { id: "cielo_11", label: "Crédito Parc. Loja 11x", parcelas: 11, tipo: "credito", taxaPct: 10.49 },
+            { id: "cielo_12", label: "Crédito Parc. Loja 12x", parcelas: 12, tipo: "credito", taxaPct: 10.99 }
           ]
         }
       }
     };
 
-    // Formatadores numéricos e de datas no padrão brasileiro
     const fmtBRL = (v) =>
-      new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(
-        Number.isFinite(v) ? v : 0
-      );
+      new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number.isFinite(v) ? v : 0);
 
-    const fmtPct = (v) =>
-      `${(Number.isFinite(v) ? v : 0).toFixed(2).replace(".", ",")}%`;
+    const fmtPct = (v) => `${(Number.isFinite(v) ? v : 0).toFixed(2).replace(".", ",")}%`;
 
-    const hojeISO = () => new Date().toISOString().slice(0, 10);
+    const hojeISO = () => {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    };
+
+    const inicioMesVigenteISO = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
+    };
+
+    const fimMesVigenteISO = () => {
+      const d = new Date();
+      const ultimo = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+      return `${ultimo.getFullYear()}-${String(ultimo.getMonth() + 1).padStart(2, "0")}-${String(ultimo.getDate()).padStart(2, "0")}`;
+    };
+
+    const diffDiasISO = (ini, fim) => {
+      if (!ini || !fim) return 0;
+      const d1 = new Date(`${ini}T00:00:00`);
+      const d2 = new Date(`${fim}T00:00:00`);
+      return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+    };
+
+    const somarDiasISO = (iso, dias) => {
+      const d = new Date(`${iso}T00:00:00`);
+      d.setDate(d.getDate() + dias);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
 
     const fmtDataBR = (iso) => {
       if (!iso) return "—";
       const m = String(iso).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
-      if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+      if (m) return `${m[3]}/${m[2]}/${m[1]}`;
       return String(iso);
     };
 
-    const fmtMesBR = (ym) => {
+    const parseDataBRParaISO = (txt) => {
+      const m = String(txt || "").trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+      return null;
+    };
+
+    const fmtMesNomeAno = (ym) => {
       if (!ym) return "";
       const m = String(ym).match(/^(\d{4})-(\d{2})$/);
-      if (m) return `${m[2]}-${m[1]}`;
+      if (m) {
+        const idx = parseInt(m[2], 10) - 1;
+        const nomeMes = MESES_NOMES[idx] || m[2];
+        return `${nomeMes}/${m[1]}`;
+      }
       return ym;
     };
 
-    // Cálculo financeiro líquido da clínica considerando maquininha, IR (opcional com NF) e repasse
     function calcularFinanceiroClinica(valorBruto, taxaMaqPct, irPct, repassePct, comNF = true) {
       const bruto = Math.max(0, Number(valorBruto) || 0);
       const tMaq = Math.max(0, Number(taxaMaqPct) || 0);
@@ -166,8 +203,9 @@
       const valorTaxaMaq = bruto * (tMaq / 100);
       const liquidoPosTaxa = bruto - valorTaxaMaq;
       const valorIR = liquidoPosTaxa * (tIr / 100);
-      const valorProfissional = liquidoPosTaxa * (tRepasse / 100);
-      const sobraClinica = liquidoPosTaxa - valorIR - valorProfissional;
+      const liquidoAposMaqEIR = Math.max(0, liquidoPosTaxa - valorIR);
+      const valorProfissional = liquidoAposMaqEIR * (tRepasse / 100);
+      const sobraClinica = liquidoAposMaqEIR - valorProfissional;
       const margemClinicaPct = bruto > 0 ? (sobraClinica / bruto) * 100 : 0;
 
       return {
@@ -178,6 +216,7 @@
         liquidoPosTaxa,
         irPct: tIr,
         valorIR,
+        liquidoAposMaqEIR,
         repassePct: tRepasse,
         valorProfissional,
         sobraClinica,
@@ -185,7 +224,6 @@
       };
     }
 
-    // Cálculo do limite de desconto agregado dos procedimentos selecionados
     function calcularLimiteItens(itens, catalogoServicos) {
       let totalTabela = 0;
       let totalPermitidoAposProcedimento = 0;
@@ -197,27 +235,18 @@
         totalTabela += subtotal;
 
         const srv = catalogoServicos.find(
-          (s) =>
-            s.id === it.servicoId ||
-            s.nome.toLowerCase() === (it.descricao || "").trim().toLowerCase()
+          (s) => s.id === it.servicoId || s.nome.toLowerCase() === (it.descricao || "").trim().toLowerCase()
         );
         const limiteSrvPct = srv ? Math.max(0, Math.min(100, Number(srv.maxDescontoPct) || 0)) : 100;
         totalPermitidoAposProcedimento += subtotal * (1 - limiteSrvPct / 100);
       });
 
       const descontoMaxProcedimentosValor = Math.max(0, totalTabela - totalPermitidoAposProcedimento);
-      const descontoMaxProcedimentosPct =
-        totalTabela > 0 ? (descontoMaxProcedimentosValor / totalTabela) * 100 : 0;
+      const descontoMaxProcedimentosPct = totalTabela > 0 ? (descontoMaxProcedimentosValor / totalTabela) * 100 : 0;
 
-      return {
-        totalTabela,
-        descontoMaxProcedimentosPct,
-        descontoMaxProcedimentosValor,
-        totalPermitidoAposProcedimento
-      };
+      return { totalTabela, descontoMaxProcedimentosPct, descontoMaxProcedimentosValor, totalPermitidoAposProcedimento };
     }
 
-    // Cálculo de desconto máximo e preço mínimo por modalidade de pagamento
     function calcularModalidade(valorTabela, limiteProcedimentosPct, modalidade, opConfig, params) {
       const taxa = Math.max(0, Math.min(99.9, Number(modalidade.taxaPct) || 0));
       const taxaCliente = Math.max(0, Number(modalidade.taxaClientePct) || 0);
@@ -244,42 +273,25 @@
       const descontoMaxValor = valorTabela * (descontoMaxPct / 100);
       const precoMinimo = Math.max(0, valorTabela - descontoMaxValor);
       const totalComJurosCliente = precoMinimo * (1 + taxaCliente / 100);
-      const valorParcelaMin =
-        modalidade.parcelas > 0 ? totalComJurosCliente / modalidade.parcelas : totalComJurosCliente;
+      const valorParcelaMin = modalidade.parcelas > 0 ? totalComJurosCliente / modalidade.parcelas : totalComJurosCliente;
 
-      return {
-        descontoMaxPct,
-        descontoMaxValor,
-        precoMinimo,
-        totalComJurosCliente,
-        taxaCliente,
-        valorParcelaMin,
-        travadoPorParcela
-      };
+      return { descontoMaxPct, descontoMaxValor, precoMinimo, totalComJurosCliente, taxaCliente, valorParcelaMin, travadoPorParcela };
     }
 
-    // Avaliação do valor final proposto em relação à tabela e ao mínimo permitido
     function calcularNegociacaoReal(valorTabela, valorCobrado, calcMin, modalidade) {
       const taxaCliente = Math.max(0, Number(modalidade.taxaClientePct) || 0);
       const descontoConcedidoValor = valorTabela - valorCobrado;
       const descontoConcedidoPct = valorTabela > 0 ? (descontoConcedidoValor / valorTabela) * 100 : 0;
 
       const totalPacienteComJuros = valorCobrado * (1 + taxaCliente / 100);
-      const parcelaRealPaciente =
-        modalidade.parcelas > 0 ? totalPacienteComJuros / modalidade.parcelas : totalPacienteComJuros;
+      const parcelaRealPaciente = modalidade.parcelas > 0 ? totalPacienteComJuros / modalidade.parcelas : totalPacienteComJuros;
 
       let status = "dentro_politica";
       if (valorCobrado > valorTabela + 0.009) status = "acima_tabela";
       else if (valorCobrado < calcMin.precoMinimo - 0.009) status = "abaixo_minimo";
       else if (Math.abs(valorCobrado - calcMin.precoMinimo) <= 0.009) status = "no_limite";
 
-      return {
-        descontoConcedidoValor,
-        descontoConcedidoPct,
-        totalPacienteComJuros,
-        parcelaRealPaciente,
-        status
-      };
+      return { descontoConcedidoValor, descontoConcedidoPct, totalPacienteComJuros, parcelaRealPaciente, status };
     }
 
     function App() {
@@ -323,25 +335,15 @@
         return [];
       });
 
-      useEffect(() => {
-        try { localStorage.setItem(PARAMS_KEY, JSON.stringify(params)); } catch (_) {}
-      }, [params]);
+      useEffect(() => { try { localStorage.setItem(PARAMS_KEY, JSON.stringify(params)); } catch (_) {} }, [params]);
+      useEffect(() => { try { localStorage.setItem(SERVICOS_KEY, JSON.stringify(servicos)); } catch (_) {} }, [servicos]);
+      useEffect(() => { try { localStorage.setItem(ORCAMENTOS_KEY, JSON.stringify(orcamentos)); } catch (_) {} }, [orcamentos]);
 
-      useEffect(() => {
-        try { localStorage.setItem(SERVICOS_KEY, JSON.stringify(servicos)); } catch (_) {}
-      }, [servicos]);
-
-      useEffect(() => {
-        try { localStorage.setItem(ORCAMENTOS_KEY, JSON.stringify(orcamentos)); } catch (_) {}
-      }, [orcamentos]);
-
-      // Navegação e estados de operadoras
       const [aba, setAba] = useState("balcao");
       const [operadoraId, setOperadoraId] = useState("capim");
       const [modalidadeId, setModalidadeId] = useState("capim_3");
       const [opEditId, setOpEditId] = useState("mercadopago");
 
-      // Cadastro de nova maquininha
       const [novaMaqNome, setNovaMaqNome] = useState("");
       const [novaMaqParcelaRef, setNovaMaqParcelaRef] = useState("12");
       const [novaMaqTaxaRef, setNovaMaqTaxaRef] = useState("18.02");
@@ -353,7 +355,6 @@
       const [novaMaqMaxParcelas, setNovaMaqMaxParcelas] = useState("12");
       const [novaMaqTaxaParcPadrao, setNovaMaqTaxaParcPadrao] = useState("5.99");
 
-      // Estados de criação e edição de orçamento
       const [editandoOrcamentoId, setEditandoOrcamentoId] = useState(null);
       const [paciente, setPaciente] = useState("");
       const [telefone, setTelefone] = useState("");
@@ -361,7 +362,9 @@
       const [consultor, setConsultor] = useState("Julia");
       const [origem, setOrigem] = useState("Indicação");
       const [dataOrcamento, setDataOrcamento] = useState(hojeISO());
+      const [dataOrcamentoTxt, setDataOrcamentoTxt] = useState(fmtDataBR(hojeISO()));
       const [ligarDia, setLigarDia] = useState("");
+      const [ligarDiaTxt, setLigarDiaTxt] = useState("");
       const [statusOrcamento, setStatusOrcamento] = useState("Em negociação");
       const [comNF, setComNF] = useState(true);
       const [valorAceitoParcial, setValorAceitoParcial] = useState("");
@@ -370,13 +373,7 @@
 
       const primeiroSrv = servicos[0] || { id: "", nome: "", valor: 0, maxDescontoPct: 15 };
       const [itens, setItens] = useState([
-        {
-          id: 1,
-          servicoId: primeiroSrv.id,
-          descricao: primeiroSrv.nome,
-          qtd: 1,
-          valorUnit: primeiroSrv.valor
-        }
+        { id: 1, servicoId: primeiroSrv.id, descricao: primeiroSrv.nome, qtd: 1, valorUnit: primeiroSrv.valor }
       ]);
 
       const [usarValorManual, setUsarValorManual] = useState(false);
@@ -385,32 +382,73 @@
       const [valorNegociadoFinal, setValorNegociadoFinal] = useState(primeiroSrv.valor);
       const [avisoSalvo, setAvisoSalvo] = useState("");
 
-      // Catálogo de serviços
       const [novoSrvNome, setNovoSrvNome] = useState("");
       const [novoSrvEsp, setNovoSrvEsp] = useState("");
       const [novoSrvValor, setNovoSrvValor] = useState("");
       const [novoSrvDesc, setNovoSrvDesc] = useState("15");
       const [buscaServico, setBuscaServico] = useState("");
 
-      // Filtros do Relatório
-      const [filtroMes, setFiltroMes] = useState("todos");
+      const [filtroDataInicio, setFiltroDataInicio] = useState(inicioMesVigenteISO());
+      const [filtroDataFim, setFiltroDataFim] = useState(fimMesVigenteISO());
       const [filtroStatus, setFiltroStatus] = useState("todos");
       const [filtroProf, setFiltroProf] = useState("todos");
       const [filtroConsultor, setFiltroConsultor] = useState("todos");
       const [buscaPaciente, setBuscaPaciente] = useState("");
 
-      // Simulador e filtros do Financeiro
       const [simFinValor, setSimFinValor] = useState(1500);
       const [simFinOpId, setSimFinOpId] = useState("capim");
       const [simFinModId, setSimFinModId] = useState("capim_3");
       const [simFinComNF, setSimFinComNF] = useState(true);
-      const [filtroFinMes, setFiltroFinMes] = useState("todos");
+      const [filtroFinMes, setFiltroFinMes] = useState(hojeISO().slice(0, 7));
       const [filtroFinStatus, setFiltroFinStatus] = useState("todos");
       const [filtroFinProf, setFiltroFinProf] = useState("todos");
 
+      const [filtroNfStatusEmissao, setFiltroNfStatusEmissao] = useState("todos");
+      const [filtroNfConsultor, setFiltroNfConsultor] = useState("todos");
+      const [buscaNf, setBuscaNf] = useState("");
+
       const mostrarAviso = (texto) => {
         setMensagemAlerta(texto);
-        setTimeout(() => setMensagemAlerta(""), 4000);
+        setTimeout(() => setMensagemAlerta(""), 4500);
+      };
+
+      const handleAlterarPeriodoInicio = (novaIni) => {
+        if (!novaIni) {
+          setFiltroDataInicio("");
+          return;
+        }
+        setFiltroDataInicio(novaIni);
+        if (filtroDataFim) {
+          if (filtroDataFim < novaIni) {
+            setFiltroDataFim(novaIni);
+          } else if (diffDiasISO(novaIni, filtroDataFim) > 60) {
+            setFiltroDataFim(somarDiasISO(novaIni, 60));
+            mostrarAviso("O período máximo de filtro é de 60 dias. Data final ajustada automaticamente.");
+          }
+        }
+      };
+
+      const handleAlterarPeriodoFim = (novaFim) => {
+        if (!novaFim) {
+          setFiltroDataFim("");
+          return;
+        }
+        if (filtroDataInicio && novaFim < filtroDataInicio) {
+          mostrarAviso("A data final não pode ser anterior à data inicial.");
+          setFiltroDataFim(filtroDataInicio);
+          return;
+        }
+        if (filtroDataInicio && diffDiasISO(filtroDataInicio, novaFim) > 60) {
+          mostrarAviso("O intervalo máximo permitido é de 60 dias. Data final ajustada para o limite de 60 dias.");
+          setFiltroDataFim(somarDiasISO(filtroDataInicio, 60));
+          return;
+        }
+        setFiltroDataFim(novaFim);
+      };
+
+      const aplicarMesVigenteRelatorio = () => {
+        setFiltroDataInicio(inicioMesVigenteISO());
+        setFiltroDataFim(fimMesVigenteISO());
       };
 
       const resumoItens = useMemo(() => calcularLimiteItens(itens, servicos), [itens, servicos]);
@@ -438,10 +476,7 @@
         opAtual.modalidades[0];
 
       useEffect(() => {
-        if (
-          modalidadesPermitidas.length > 0 &&
-          !modalidadesPermitidas.some((m) => m.id === modalidadeId)
-        ) {
+        if (modalidadesPermitidas.length > 0 && !modalidadesPermitidas.some((m) => m.id === modalidadeId)) {
           setModalidadeId(modalidadesPermitidas[0].id);
         }
       }, [modalidadesPermitidas, modalidadeId]);
@@ -474,22 +509,13 @@
       );
 
       const simulacaoReal = useMemo(
-        () =>
-          calcularNegociacaoReal(
-            valorTabela,
-            Number(valorNegociadoFinal) || 0,
-            simulacaoBalcao,
-            modalidadeAtual
-          ),
+        () => calcularNegociacaoReal(valorTabela, Number(valorNegociadoFinal) || 0, simulacaoBalcao, modalidadeAtual),
         [valorTabela, valorNegociadoFinal, simulacaoBalcao, modalidadeAtual]
       );
 
       const adicionarItem = () => {
         const srv = servicos[0] || { id: "", nome: "", valor: 0, maxDescontoPct: 15 };
-        setItens((prev) => [
-          ...prev,
-          { id: Date.now(), servicoId: srv.id, descricao: srv.nome, qtd: 1, valorUnit: srv.valor }
-        ]);
+        setItens((prev) => [...prev, { id: Date.now(), servicoId: srv.id, descricao: srv.nome, qtd: 1, valorUnit: srv.valor }]);
       };
 
       const selecionarServicoNoItem = (itemId, servicoId) => {
@@ -497,21 +523,14 @@
         setItens((prev) =>
           prev.map((it) =>
             it.id === itemId
-              ? {
-                  ...it,
-                  servicoId: srv ? srv.id : "",
-                  descricao: srv ? srv.nome : it.descricao,
-                  valorUnit: srv ? srv.valor : it.valorUnit
-                }
+              ? { ...it, servicoId: srv ? srv.id : "", descricao: srv ? srv.nome : it.descricao, valorUnit: srv ? srv.valor : it.valorUnit }
               : it
           )
         );
       };
 
       const atualizarItem = (id, campo, valor) => {
-        setItens((prev) =>
-          prev.map((it) => (it.id === id ? { ...it, [campo]: valor } : it))
-        );
+        setItens((prev) => prev.map((it) => (it.id === id ? { ...it, [campo]: valor } : it)));
       };
 
       const removerItem = (id) => {
@@ -546,9 +565,7 @@
             if (s.id !== id) return s;
             if (campo === "nome" || campo === "especialidade") return { ...s, [campo]: valor };
             if (campo === "valor") return { ...s, valor: Math.max(0, Number(valor) || 0) };
-            if (campo === "maxDescontoPct") {
-              return { ...s, maxDescontoPct: Math.max(0, Math.min(100, Number(valor) || 0)) };
-            }
+            if (campo === "maxDescontoPct") return { ...s, maxDescontoPct: Math.max(0, Math.min(100, Number(valor) || 0)) };
             return s;
           })
         );
@@ -562,11 +579,7 @@
       const servicosFiltrados = useMemo(() => {
         const q = buscaServico.trim().toLowerCase();
         if (!q) return servicos;
-        return servicos.filter(
-          (s) =>
-            (s.nome || "").toLowerCase().includes(q) ||
-            (s.especialidade || "").toLowerCase().includes(q)
-        );
+        return servicos.filter((s) => (s.nome || "").toLowerCase().includes(q) || (s.especialidade || "").toLowerCase().includes(q));
       }, [servicos, buscaServico]);
 
       const limparFormularioOrcamento = () => {
@@ -574,21 +587,17 @@
         setPaciente("");
         setTelefone("");
         setConsultor("Julia");
+        const hj = hojeISO();
+        setDataOrcamento(hj);
+        setDataOrcamentoTxt(fmtDataBR(hj));
         setLigarDia("");
+        setLigarDiaTxt("");
         setFeedback("");
         setValorAceitoParcial("");
         setStatusOrcamento("Em negociação");
         setUsarValorManual(false);
         const srvInicial = servicos[0] || { id: "", nome: "", valor: 0 };
-        setItens([
-          {
-            id: Date.now(),
-            servicoId: srvInicial.id,
-            descricao: srvInicial.nome,
-            qtd: 1,
-            valorUnit: srvInicial.valor
-          }
-        ]);
+        setItens([{ id: Date.now(), servicoId: srvInicial.id, descricao: srvInicial.nome, qtd: 1, valorUnit: srvInicial.valor }]);
         setValorNegociadoFinal(srvInicial.valor);
       };
 
@@ -597,31 +606,23 @@
         setPaciente(registro.paciente || "");
         setTelefone(registro.telefone || "");
         setProfissional(registro.profissional || "Neto");
-        setConsultor(
-          CONSULTORES_OPCOES.includes(registro.consultor) ? registro.consultor : "Julia"
-        );
+        setConsultor(CONSULTORES_OPCOES.includes(registro.consultor) ? registro.consultor : "Julia");
         setOrigem(registro.origem || "Indicação");
-        setDataOrcamento(registro.data || hojeISO());
-        setLigarDia(registro.ligarDia || "");
+        const dtIso = registro.data || hojeISO();
+        setDataOrcamento(dtIso);
+        setDataOrcamentoTxt(fmtDataBR(dtIso));
+        const ldIso = registro.ligarDia || "";
+        setLigarDia(ldIso);
+        setLigarDiaTxt(ldIso ? fmtDataBR(ldIso) : "");
         setStatusOrcamento(registro.status || "Em negociação");
         setComNF(registro.comNF !== false);
-        setValorAceitoParcial(
-          registro.status === "Parcial" ? String(registro.valorAceito ?? "") : ""
-        );
+        setValorAceitoParcial(registro.status === "Parcial" ? String(registro.valorAceito ?? "") : "");
         setFeedback(registro.feedback || "");
 
         const itensCarregados =
           Array.isArray(registro.itens) && registro.itens.length > 0
             ? registro.itens.map((it, idx) => ({ ...it, id: it.id || idx + 1 }))
-            : [
-                {
-                  id: 1,
-                  servicoId: primeiroSrv.id,
-                  descricao: primeiroSrv.nome,
-                  qtd: 1,
-                  valorUnit: registro.valorTabela || primeiroSrv.valor
-                }
-              ];
+            : [{ id: 1, servicoId: primeiroSrv.id, descricao: primeiroSrv.nome, qtd: 1, valorUnit: registro.valorTabela || primeiroSrv.valor }];
         setItens(itensCarregados);
 
         const somaItens = calcularLimiteItens(itensCarregados, servicos).totalTabela;
@@ -629,11 +630,7 @@
         if (Math.abs(somaItens - tabVal) > 0.01) {
           setUsarValorManual(true);
           setValorTabelaManual(tabVal);
-          setLimiteManualPct(
-            Number.isFinite(Number(registro.descontoMaxPermitidoPct))
-              ? Number(registro.descontoMaxPermitidoPct)
-              : 15
-          );
+          setLimiteManualPct(Number.isFinite(Number(registro.descontoMaxPermitidoPct)) ? Number(registro.descontoMaxPermitidoPct) : 15);
         } else {
           setUsarValorManual(false);
         }
@@ -641,28 +638,17 @@
         const opKeyEncontrada =
           registro.operadoraId && params.operadoras[registro.operadoraId]
             ? registro.operadoraId
-            : Object.keys(params.operadoras).find(
-                (k) =>
-                  params.operadoras[k].nome.toLowerCase() ===
-                  (registro.operadora || "").toLowerCase()
-              ) || Object.keys(params.operadoras)[0];
+            : Object.keys(params.operadoras).find((k) => params.operadoras[k].nome.toLowerCase() === (registro.operadora || "").toLowerCase()) ||
+              Object.keys(params.operadoras)[0];
         setOperadoraId(opKeyEncontrada);
 
         const opObj = params.operadoras[opKeyEncontrada];
         const modEncontrada = opObj?.modalidades?.find(
-          (m) =>
-            m.id === registro.modalidadeId ||
-            m.label.toLowerCase() === (registro.modalidade || "").toLowerCase()
+          (m) => m.id === registro.modalidadeId || m.label.toLowerCase() === (registro.modalidade || "").toLowerCase()
         );
-        if (modEncontrada) {
-          setModalidadeId(modEncontrada.id);
-        }
+        if (modEncontrada) setModalidadeId(modEncontrada.id);
 
-        setValorNegociadoFinal(
-          Number.isFinite(Number(registro.valorNegociado))
-            ? Number(registro.valorNegociado)
-            : tabVal
-        );
+        setValorNegociadoFinal(Number.isFinite(Number(registro.valorNegociado)) ? Number(registro.valorNegociado) : tabVal);
         setAba("balcao");
       };
 
@@ -684,6 +670,9 @@
           valorRejeitado = Math.max(0, cobrado - valorAceito);
         }
 
+        const optouNF = Boolean(comNF);
+        const existente = editandoOrcamentoId != null ? orcamentos.find((o) => o.id === editandoOrcamentoId) : null;
+
         const dadosOrcamento = {
           data: dataOrcamento || hojeISO(),
           paciente: paciente.trim(),
@@ -701,7 +690,11 @@
           modalidadeId: modalidadeAtual.id,
           taxaMaqPct: Number(modalidadeAtual.taxaPct) || 0,
           parcelas: modalidadeAtual.parcelas,
-          comNF: Boolean(comNF),
+          comNF: optouNF,
+          nfStatus: optouNF ? existente?.nfStatus || "Pendente" : "Não solicitada",
+          nfNumero: optouNF ? existente?.nfNumero || "" : "",
+          nfDataEmissao: optouNF ? existente?.nfDataEmissao || "" : "",
+          nfObs: optouNF ? existente?.nfObs || "" : "",
           status: statusOrcamento,
           valorAceito,
           valorRejeitado,
@@ -710,22 +703,13 @@
         };
 
         if (editandoOrcamentoId != null) {
-          setOrcamentos((prev) =>
-            prev.map((o) => (o.id === editandoOrcamentoId ? { ...o, ...dadosOrcamento } : o))
-          );
-          setAvisoSalvo(
-            `Orçamento de ${dadosOrcamento.paciente} (Consultor: ${dadosOrcamento.consultor}) atualizado!`
-          );
+          setOrcamentos((prev) => prev.map((o) => (o.id === editandoOrcamentoId ? { ...o, ...dadosOrcamento } : o)));
+          setAvisoSalvo(`Orçamento de ${dadosOrcamento.paciente} (Consultor: ${dadosOrcamento.consultor}) atualizado!`);
           setEditandoOrcamentoId(null);
         } else {
-          const novoRegistro = {
-            id: Date.now(),
-            ...dadosOrcamento
-          };
+          const novoRegistro = { id: Date.now(), ...dadosOrcamento };
           setOrcamentos((prev) => [novoRegistro, ...prev]);
-          setAvisoSalvo(
-            `Orçamento de ${novoRegistro.paciente} (Consultor: ${novoRegistro.consultor}) salvo no relatório!`
-          );
+          setAvisoSalvo(`Orçamento de ${novoRegistro.paciente} (Consultor: ${novoRegistro.consultor}) salvo no relatório!`);
         }
         setTimeout(() => setAvisoSalvo(""), 4000);
       };
@@ -742,11 +726,7 @@
             } else if (novoStatus === "Reprovado" || novoStatus === "Rejeitado") {
               aceito = 0;
               rejeitado = o.valorNegociado;
-            } else if (
-              novoStatus === "Em negociação" ||
-              novoStatus === "Pendente" ||
-              novoStatus === "Cancelado"
-            ) {
+            } else if (novoStatus === "Em negociação" || novoStatus === "Pendente" || novoStatus === "Cancelado") {
               aceito = 0;
               rejeitado = 0;
             }
@@ -757,59 +737,57 @@
 
       const alternarNFOrcamento = (id, novoComNF) => {
         setOrcamentos((prev) =>
-          prev.map((o) => (o.id === id ? { ...o, comNF: Boolean(novoComNF) } : o))
+          prev.map((o) => {
+            if (o.id !== id) return o;
+            const flag = Boolean(novoComNF);
+            return {
+              ...o,
+              comNF: flag,
+              nfStatus: flag ? (o.nfStatus && o.nfStatus !== "Não solicitada" ? o.nfStatus : "Pendente") : "Não solicitada"
+            };
+          })
+        );
+      };
+
+      const atualizarControleNF = (id, campo, valor) => {
+        setOrcamentos((prev) =>
+          prev.map((o) => {
+            if (o.id !== id) return o;
+            const atualizado = { ...o, [campo]: valor };
+            if (campo === "nfStatus" && valor === "Emitida" && !atualizado.nfDataEmissao) {
+              atualizado.nfDataEmissao = hojeISO();
+            }
+            return atualizado;
+          })
         );
       };
 
       const excluirRegistro = (id) => {
-        if (editandoOrcamentoId === id) {
-          setEditandoOrcamentoId(null);
-        }
+        if (editandoOrcamentoId === id) setEditandoOrcamentoId(null);
         setOrcamentos((prev) => prev.filter((o) => o.id !== id));
       };
 
       const orcamentosFiltrados = useMemo(() => {
         return orcamentos.filter((o) => {
-          if (filtroMes !== "todos" && !o.data.startsWith(filtroMes)) return false;
+          if (filtroDataInicio && o.data < filtroDataInicio) return false;
+          if (filtroDataFim && o.data > filtroDataFim) return false;
           if (filtroStatus !== "todos" && o.status !== filtroStatus) return false;
           if (filtroProf !== "todos" && o.profissional !== filtroProf) return false;
           if (filtroConsultor !== "todos" && (o.consultor || "") !== filtroConsultor) return false;
-          if (
-            buscaPaciente.trim() &&
-            !o.paciente.toLowerCase().includes(buscaPaciente.trim().toLowerCase())
-          ) {
-            return false;
-          }
+          if (buscaPaciente.trim() && !o.paciente.toLowerCase().includes(buscaPaciente.trim().toLowerCase())) return false;
           return true;
         });
-      }, [orcamentos, filtroMes, filtroStatus, filtroProf, filtroConsultor, buscaPaciente]);
+      }, [orcamentos, filtroDataInicio, filtroDataFim, filtroStatus, filtroProf, filtroConsultor, buscaPaciente]);
 
       const resumoRelatorio = useMemo(() => {
-        const totalOrcado = orcamentosFiltrados.reduce(
-          (s, o) => s + (Number(o.valorNegociado) || 0),
-          0
-        );
-        const totalAceito = orcamentosFiltrados.reduce(
-          (s, o) => s + (Number(o.valorAceito) || 0),
-          0
-        );
-        const totalRejeitado = orcamentosFiltrados.reduce(
-          (s, o) => s + (Number(o.valorRejeitado) || 0),
-          0
-        );
+        const totalOrcado = orcamentosFiltrados.reduce((s, o) => s + (Number(o.valorNegociado) || 0), 0);
+        const totalAceito = orcamentosFiltrados.reduce((s, o) => s + (Number(o.valorAceito) || 0), 0);
+        const totalRejeitado = orcamentosFiltrados.reduce((s, o) => s + (Number(o.valorRejeitado) || 0), 0);
         const totalPendente = orcamentosFiltrados
           .filter((o) => o.status === "Em negociação" || o.status === "Pendente")
           .reduce((s, o) => s + (Number(o.valorNegociado) || 0), 0);
         const conversaoPct = totalOrcado > 0 ? (totalAceito / totalOrcado) * 100 : 0;
-
-        return {
-          qtd: orcamentosFiltrados.length,
-          totalOrcado,
-          totalAceito,
-          totalRejeitado,
-          totalPendente,
-          conversaoPct
-        };
+        return { qtd: orcamentosFiltrados.length, totalOrcado, totalAceito, totalRejeitado, totalPendente, conversaoPct };
       }, [orcamentosFiltrados]);
 
       const mesesDisponiveis = useMemo(() => {
@@ -820,21 +798,9 @@
 
       const exportarCSV = () => {
         const cabecalho = [
-          "Data",
-          "Paciente",
-          "Telefone",
-          "Profissional",
-          "Consultor",
-          "Onde",
-          "Valor Tabela",
-          "Valor Negociado",
-          "Aceitos",
-          "Rejeitados",
-          "Status",
-          "Operadora",
-          "Forma Pagamento",
-          "Ligar Dia",
-          "Feedback"
+          "Data", "Paciente", "Telefone", "Profissional", "Consultor", "Onde",
+          "Valor Tabela", "Valor Negociado", "Aceitos", "Rejeitados", "Status",
+          "Operadora", "Forma Pagamento", "Ligar Dia", "Feedback"
         ];
         const linhas = orcamentosFiltrados.map((o) => [
           fmtDataBR(o.data),
@@ -858,7 +824,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `relatorio-orcamentos-${fmtDataBR(hojeISO())}.csv`;
+        a.download = `relatorio-orcamentos-${hojeISO()}.csv`;
         a.click();
         URL.revokeObjectURL(url);
       };
@@ -871,9 +837,7 @@
             ...prev.operadoras,
             [opKey]: {
               ...prev.operadoras[opKey],
-              modalidades: prev.operadoras[opKey].modalidades.map((m) =>
-                m.id === modId ? { ...m, [campo]: num } : m
-              )
+              modalidades: prev.operadoras[opKey].modalidades.map((m) => (m.id === modId ? { ...m, [campo]: num } : m))
             }
           }
         }));
@@ -887,64 +851,26 @@
           return;
         }
         const baseKey =
-          nomeLimpo
-            .toLowerCase()
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .replace(/[^a-z0-9]+/g, "_")
-            .replace(/^_|_$/g, "") || "maquininha";
-
+          nomeLimpo.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") ||
+          "maquininha";
         let opKey = baseKey;
         let counter = 2;
         while (params.operadoras[opKey]) {
           opKey = `${baseKey}_${counter}`;
           counter += 1;
         }
-
         const maxParc = Math.max(1, Math.min(36, parseInt(novaMaqMaxParcelas, 10) || 1));
         const taxaParc = Math.max(0, Math.min(99.9, Number(novaMaqTaxaParcPadrao) || 0));
-        const travaNum =
-          novaMaqTravaParcelas !== "" ? Math.max(1, parseInt(novaMaqTravaParcelas, 10) || 0) : null;
+        const travaNum = novaMaqTravaParcelas !== "" ? Math.max(1, parseInt(novaMaqTravaParcelas, 10) || 0) : null;
 
         const modalidades = [
-          {
-            id: `${opKey}_dinheiro`,
-            label: "Dinheiro",
-            parcelas: 1,
-            tipo: "avista_dinheiro",
-            taxaPct: Math.max(0, Math.min(99.9, Number(novaMaqTaxaDinheiro) || 0))
-          },
-          {
-            id: `${opKey}_pix`,
-            label: "PIX",
-            parcelas: 1,
-            tipo: "avista_pix",
-            taxaPct: Math.max(0, Math.min(99.9, Number(novaMaqTaxaPix) || 0))
-          },
-          {
-            id: `${opKey}_debito`,
-            label: "Débito",
-            parcelas: 1,
-            tipo: "debito",
-            taxaPct: Math.max(0, Math.min(99.9, Number(novaMaqTaxaDebito) || 0))
-          },
-          {
-            id: `${opKey}_1`,
-            label: "Crédito À vista (1x)",
-            parcelas: 1,
-            tipo: "credito",
-            taxaPct: Math.max(0, Math.min(99.9, Number(novaMaqTaxa1x) || 0))
-          }
+          { id: `${opKey}_dinheiro`, label: "Dinheiro", parcelas: 1, tipo: "avista_dinheiro", taxaPct: Math.max(0, Math.min(99.9, Number(novaMaqTaxaDinheiro) || 0)) },
+          { id: `${opKey}_pix`, label: "PIX", parcelas: 1, tipo: "avista_pix", taxaPct: Math.max(0, Math.min(99.9, Number(novaMaqTaxaPix) || 0)) },
+          { id: `${opKey}_debito`, label: "Débito", parcelas: 1, tipo: "debito", taxaPct: Math.max(0, Math.min(99.9, Number(novaMaqTaxaDebito) || 0)) },
+          { id: `${opKey}_1`, label: "Crédito À vista (1x)", parcelas: 1, tipo: "credito", taxaPct: Math.max(0, Math.min(99.9, Number(novaMaqTaxa1x) || 0)) }
         ];
-
         for (let p = 2; p <= maxParc; p += 1) {
-          modalidades.push({
-            id: `${opKey}_${p}`,
-            label: `Crédito ${p}x`,
-            parcelas: p,
-            tipo: "credito",
-            taxaPct: taxaParc
-          });
+          modalidades.push({ id: `${opKey}_${p}`, label: `Crédito ${p}x`, parcelas: p, tipo: "credito", taxaPct: taxaParc });
         }
 
         const novaOp = {
@@ -956,13 +882,7 @@
           modalidades
         };
 
-        setParams((prev) => ({
-          ...prev,
-          operadoras: {
-            ...prev.operadoras,
-            [opKey]: novaOp
-          }
-        }));
+        setParams((prev) => ({ ...prev, operadoras: { ...prev.operadoras, [opKey]: novaOp } }));
         setOpEditId(opKey);
         setOperadoraId(opKey);
         setModalidadeId(modalidades[0]?.id || "");
@@ -982,42 +902,26 @@
       };
 
       const simFinOp = params.operadoras[simFinOpId] || Object.values(params.operadoras)[0];
-      const simFinMod =
-        simFinOp.modalidades.find((m) => m.id === simFinModId) || simFinOp.modalidades[0];
+      const simFinMod = simFinOp.modalidades.find((m) => m.id === simFinModId) || simFinOp.modalidades[0];
 
       const handleTrocarSimFinOp = (novaOpId) => {
         setSimFinOpId(novaOpId);
         const novaOp = params.operadoras[novaOpId];
-        if (novaOp && novaOp.modalidades.length > 0) {
-          setSimFinModId(novaOp.modalidades[0].id);
-        }
+        if (novaOp && novaOp.modalidades.length > 0) setSimFinModId(novaOp.modalidades[0].id);
       };
 
       const resultadoSimFin = useMemo(
-        () =>
-          calcularFinanceiroClinica(
-            simFinValor,
-            simFinMod ? simFinMod.taxaPct : 0,
-            params.irPct,
-            params.repassePct,
-            simFinComNF
-          ),
+        () => calcularFinanceiroClinica(simFinValor, simFinMod ? simFinMod.taxaPct : 0, params.irPct, params.repassePct, simFinComNF),
         [simFinValor, simFinMod, params.irPct, params.repassePct, simFinComNF]
       );
 
       const obterTaxaMaqOrcamento = (o) => {
-        if (typeof o.taxaMaqPct === "number" && Number.isFinite(o.taxaMaqPct)) {
-          return o.taxaMaqPct;
-        }
+        if (typeof o.taxaMaqPct === "number" && Number.isFinite(o.taxaMaqPct)) return o.taxaMaqPct;
         const ops = Object.values(params.operadoras || {});
-        const opEncontrada = ops.find(
-          (op) => op.nome.toLowerCase() === (o.operadora || "").toLowerCase()
-        );
+        const opEncontrada = ops.find((op) => op.nome.toLowerCase() === (o.operadora || "").toLowerCase());
         if (opEncontrada) {
           const modEncontrada = opEncontrada.modalidades.find(
-            (m) =>
-              m.id === o.modalidadeId ||
-              m.label.toLowerCase() === (o.modalidade || "").toLowerCase()
+            (m) => m.id === o.modalidadeId || m.label.toLowerCase() === (o.modalidade || "").toLowerCase()
           );
           if (modEncontrada) return Number(modEncontrada.taxaPct) || 0;
         }
@@ -1035,13 +939,7 @@
           .map((o) => {
             const taxaMaq = obterTaxaMaqOrcamento(o);
             const optouNF = o.comNF !== false;
-            const fin = calcularFinanceiroClinica(
-              o.valorNegociado,
-              taxaMaq,
-              params.irPct,
-              params.repassePct,
-              optouNF
-            );
+            const fin = calcularFinanceiroClinica(o.valorNegociado, taxaMaq, params.irPct, params.repassePct, optouNF);
             return { ...o, comNF: optouNF, fin };
           });
       }, [orcamentos, filtroFinMes, filtroFinStatus, filtroFinProf, params]);
@@ -1061,11 +959,34 @@
         );
       }, [financeiroDetalhado]);
 
+      const orcamentosComNF = useMemo(() => orcamentos.filter((o) => o.comNF !== false), [orcamentos]);
+
+      const resumoNF = useMemo(() => {
+        const pendentes = orcamentosComNF.filter((o) => (o.nfStatus || "Pendente") !== "Emitida");
+        const emitidas = orcamentosComNF.filter((o) => (o.nfStatus || "Pendente") === "Emitida");
+        const valorTotalNF = orcamentosComNF.reduce((s, o) => s + (Number(o.valorNegociado) || 0), 0);
+        const valorPendenteNF = pendentes.reduce((s, o) => s + (Number(o.valorNegociado) || 0), 0);
+        return { qtdTotal: orcamentosComNF.length, qtdPendentes: pendentes.length, qtdEmitidas: emitidas.length, valorTotalNF, valorPendenteNF };
+      }, [orcamentosComNF]);
+
+      const listaNfFiltrada = useMemo(() => {
+        return orcamentosComNF.filter((o) => {
+          const sit = (o.nfStatus || "Pendente") === "Emitida" ? "Emitida" : "Pendente";
+          if (filtroNfStatusEmissao !== "todos" && sit !== filtroNfStatusEmissao) return false;
+          if (filtroNfConsultor !== "todos" && (o.consultor || "") !== filtroNfConsultor) return false;
+          if (buscaNf.trim()) {
+            const termo = buscaNf.trim().toLowerCase();
+            const alvo = `${o.paciente || ""} ${o.nfNumero || ""} ${o.consultor || ""}`.toLowerCase();
+            if (!alvo.includes(termo)) return false;
+          }
+          return true;
+        });
+      }, [orcamentosComNF, filtroNfStatusEmissao, filtroNfConsultor, buscaNf]);
+
       const opEdit = params.operadoras[opEditId] || Object.values(params.operadoras)[0];
 
       return (
         <div className="min-h-screen bg-slate-50 text-slate-900 pb-14">
-          {/* Cabeçalho principal com navegação por abas */}
           <header className="bg-slate-900 text-white border-b border-slate-800 no-print">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
               <div>
@@ -1081,6 +1002,7 @@
                   { id: "balcao", label: "Orçamento & Simulador" },
                   { id: "relatorio", label: "Relatório" },
                   { id: "financeiro", label: "Financeiro" },
+                  { id: "nf", label: "Nota Fiscal" },
                   { id: "servicos", label: "Serviços" },
                   { id: "parametros", label: "Taxas e Parâmetros" }
                 ].map((item) => (
@@ -1089,9 +1011,7 @@
                     type="button"
                     onClick={() => setAba(item.id)}
                     className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
-                      aba === item.id
-                        ? "bg-emerald-500 text-slate-950 shadow-sm"
-                        : "bg-slate-800 text-slate-200 hover:bg-slate-700"
+                      aba === item.id ? "bg-emerald-500 text-slate-950 shadow-sm" : "bg-slate-800 text-slate-200 hover:bg-slate-700"
                     }`}
                   >
                     {item.label}
@@ -1111,11 +1031,7 @@
             {avisoSalvo && (
               <div className="rounded-xl bg-emerald-600 text-white px-4 py-3 text-sm font-semibold shadow no-print flex items-center justify-between">
                 <span>{avisoSalvo}</span>
-                <button
-                  type="button"
-                  onClick={() => setAba("relatorio")}
-                  className="underline text-xs font-bold ml-4"
-                >
+                <button type="button" onClick={() => setAba("relatorio")} className="underline text-xs font-bold ml-4">
                   Ver Relatório →
                 </button>
               </div>
@@ -1128,9 +1044,7 @@
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
                     <div>
                       <h2 className="text-lg font-bold text-slate-900">
-                        {editandoOrcamentoId != null
-                          ? `Editando Orçamento #${editandoOrcamentoId}`
-                          : "Gerador de Orçamento do Paciente"}
+                        {editandoOrcamentoId != null ? `Editando Orçamento #${editandoOrcamentoId}` : "Gerador de Orçamento do Paciente"}
                       </h2>
                       <p className="text-xs text-slate-500">
                         Escolha os serviços da tabela, selecione o Consultor responsável e confira o desconto máximo permitido
@@ -1158,19 +1072,14 @@
                         onClick={salvarOrcamento}
                         className="px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
                       >
-                        {editandoOrcamentoId != null
-                          ? "Salvar Alterações do Orçamento"
-                          : "Salvar Orçamento no Relatório"}
+                        {editandoOrcamentoId != null ? "Salvar Alterações do Orçamento" : "Salvar Orçamento no Relatório"}
                       </button>
                     </div>
                   </div>
 
-                  {/* Dados principais do paciente, profissional, consultor, origem e data */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
                     <div className="lg:col-span-2">
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Paciente *
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Paciente *</label>
                       <input
                         type="text"
                         placeholder="Nome completo do paciente"
@@ -1180,9 +1089,7 @@
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        WhatsApp / Telefone
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">WhatsApp / Telefone</label>
                       <input
                         type="text"
                         placeholder="(15) 99999-9999"
@@ -1192,9 +1099,7 @@
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Profissional
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Profissional</label>
                       <select
                         value={profissional}
                         onChange={(e) => setProfissional(e.target.value)}
@@ -1206,9 +1111,7 @@
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Consultor *
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Consultor *</label>
                       <select
                         value={consultor}
                         onChange={(e) => setConsultor(e.target.value)}
@@ -1220,9 +1123,7 @@
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Onde (Origem)
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Onde (Origem)</label>
                       <select
                         value={origem}
                         onChange={(e) => setOrigem(e.target.value)}
@@ -1234,26 +1135,27 @@
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Data (dd-mm-aaaa)
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Data</label>
                       <div className="relative flex items-center">
                         <input
                           type="text"
-                          placeholder="dd-mm-aaaa"
-                          value={fmtDataBR(dataOrcamento)}
+                          placeholder="dd/mm/aaaa"
+                          value={dataOrcamentoTxt}
                           onChange={(e) => {
-                            const raw = e.target.value;
-                            const m = raw.match(/^(\d{2})-(\d{2})-(\d{4})$/);
-                            if (m) setDataOrcamento(`${m[3]}-${m[2]}-${m[1]}`);
-                            else setDataOrcamento(raw);
+                            const val = e.target.value;
+                            setDataOrcamentoTxt(val);
+                            const iso = parseDataBRParaISO(val);
+                            if (iso) setDataOrcamento(iso);
                           }}
                           className="w-full rounded-xl border border-slate-300 px-3 py-2 pr-9 text-sm font-medium"
                         />
                         <input
                           type="date"
                           value={/^\d{4}-\d{2}-\d{2}$/.test(dataOrcamento) ? dataOrcamento : ""}
-                          onChange={(e) => setDataOrcamento(e.target.value)}
+                          onChange={(e) => {
+                            setDataOrcamento(e.target.value);
+                            setDataOrcamentoTxt(fmtDataBR(e.target.value));
+                          }}
                           className="absolute right-2 w-5 h-5 opacity-60 cursor-pointer"
                           title="Selecionar no calendário"
                         />
@@ -1269,11 +1171,7 @@
                       </span>
                       <div className="flex items-center gap-3 no-print">
                         <label className="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={usarValorManual}
-                            onChange={(e) => setUsarValorManual(e.target.checked)}
-                          />
+                          <input type="checkbox" checked={usarValorManual} onChange={(e) => setUsarValorManual(e.target.checked)} />
                           Digitar valor manual
                         </label>
                         {!usarValorManual && (
@@ -1300,9 +1198,7 @@
                               >
                                 <option value="">Selecione um procedimento ({idx + 1})...</option>
                                 {servicos.map((s) => (
-                                  <option key={s.id} value={s.id}>
-                                    {s.nome} — {fmtBRL(s.valor)}
-                                  </option>
+                                  <option key={s.id} value={s.id}>{s.nome} — {fmtBRL(s.valor)}</option>
                                 ))}
                               </select>
                             </div>
@@ -1343,9 +1239,7 @@
                     ) : (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
                         <div>
-                          <label className="block text-xs text-slate-500 mb-1">
-                            Valor de Tabela Manual (R$)
-                          </label>
+                          <label className="block text-xs text-slate-500 mb-1">Valor de Tabela Manual (R$)</label>
                           <input
                             type="number"
                             min="0"
@@ -1356,9 +1250,7 @@
                           />
                         </div>
                         <div>
-                          <label className="block text-xs text-slate-500 mb-1">
-                            Limite de Desconto (%)
-                          </label>
+                          <label className="block text-xs text-slate-500 mb-1">Limite de Desconto (%)</label>
                           <input
                             type="number"
                             min="0"
@@ -1376,9 +1268,7 @@
                   {/* Operadora, forma de pagamento, valor proposto e status */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Operadora / Maquininha
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Operadora / Maquininha</label>
                       <select
                         value={operadoraId}
                         onChange={(e) => handleTrocarOperadora(e.target.value)}
@@ -1391,9 +1281,7 @@
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Forma de Pagamento
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Forma de Pagamento</label>
                       <select
                         value={modalidadeAtual.id}
                         onChange={(e) => setModalidadeId(e.target.value)}
@@ -1406,9 +1294,7 @@
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Valor Final Proposto (R$)
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Valor Final Proposto (R$)</label>
                       <div className="flex gap-1.5">
                         <input
                           type="number"
@@ -1430,9 +1316,7 @@
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Status do Orçamento
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Status do Orçamento</label>
                       <select
                         value={statusOrcamento}
                         onChange={(e) => setStatusOrcamento(e.target.value)}
@@ -1457,9 +1341,7 @@
                         type="button"
                         onClick={() => setComNF(true)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
-                          comNF
-                            ? "bg-slate-900 text-white border-slate-900"
-                            : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+                          comNF ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
                         }`}
                       >
                         Sim, com NF
@@ -1468,9 +1350,7 @@
                         type="button"
                         onClick={() => setComNF(false)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
-                          !comNF
-                            ? "bg-emerald-600 text-white border-emerald-600"
-                            : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+                          !comNF ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
                         }`}
                       >
                         Não, sem NF
@@ -1482,9 +1362,7 @@
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 no-print">
                     {statusOrcamento === "Parcial" && (
                       <div>
-                        <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                          Valor Fechado / Aceito (R$)
-                        </label>
+                        <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Valor Fechado / Aceito (R$)</label>
                         <input
                           type="number"
                           min="0"
@@ -1495,35 +1373,35 @@
                       </div>
                     )}
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Ligar Dia (dd-mm-aaaa)
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Ligar Dia</label>
                       <div className="relative flex items-center">
                         <input
                           type="text"
-                          placeholder="dd-mm-aaaa"
-                          value={ligarDia ? fmtDataBR(ligarDia) : ""}
+                          placeholder="dd/mm/aaaa"
+                          value={ligarDiaTxt}
                           onChange={(e) => {
-                            const raw = e.target.value;
-                            const m = raw.match(/^(\d{2})-(\d{2})-(\d{4})$/);
-                            if (m) setLigarDia(`${m[3]}-${m[2]}-${m[1]}`);
-                            else setLigarDia(raw);
+                            const val = e.target.value;
+                            setLigarDiaTxt(val);
+                            const iso = parseDataBRParaISO(val);
+                            if (iso) setLigarDia(iso);
+                            else if (!val.trim()) setLigarDia("");
                           }}
                           className="w-full rounded-xl border border-slate-300 px-3 py-2 pr-9 text-sm"
                         />
                         <input
                           type="date"
                           value={/^\d{4}-\d{2}-\d{2}$/.test(ligarDia) ? ligarDia : ""}
-                          onChange={(e) => setLigarDia(e.target.value)}
+                          onChange={(e) => {
+                            setLigarDia(e.target.value);
+                            setLigarDiaTxt(e.target.value ? fmtDataBR(e.target.value) : "");
+                          }}
                           className="absolute right-2 w-5 h-5 opacity-60 cursor-pointer"
                           title="Selecionar no calendário"
                         />
                       </div>
                     </div>
                     <div className={statusOrcamento === "Parcial" ? "" : "sm:col-span-2"}>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Feedback / Observação
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Feedback / Observação</label>
                       <input
                         type="text"
                         placeholder="Ex: Em negociação com a família, pedido de RX, agendado para sábado..."
@@ -1538,51 +1416,28 @@
                 {/* Cards resumo do simulador */}
                 <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-slate-500">
-                      Valor Total de Tabela
-                    </div>
-                    <div className="text-2xl font-extrabold text-slate-900 mt-1">
-                      {fmtBRL(valorTabela)}
-                    </div>
-                    <div className="text-xs text-slate-500 mt-1">
-                      {usarValorManual ? "Valor manual" : `${itens.length} item(ns) no orçamento`}
-                    </div>
+                    <div className="text-xs font-semibold uppercase text-slate-500">Valor Total de Tabela</div>
+                    <div className="text-2xl font-extrabold text-slate-900 mt-1">{fmtBRL(valorTabela)}</div>
+                    <div className="text-xs text-slate-500 mt-1">{usarValorManual ? "Valor manual" : `${itens.length} item(ns) no orçamento`}</div>
                   </div>
 
                   <div className="bg-emerald-50 rounded-2xl border border-emerald-200 p-5 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-emerald-800">
-                      Desconto Máximo Permitido
-                    </div>
-                    <div className="text-2xl font-extrabold text-emerald-700 mt-1">
-                      {fmtBRL(simulacaoBalcao.descontoMaxValor)}
-                    </div>
-                    <div className="text-xs text-emerald-800 font-semibold mt-1">
-                      Até {fmtPct(simulacaoBalcao.descontoMaxPct)} de desconto
-                    </div>
+                    <div className="text-xs font-semibold uppercase text-emerald-800">Desconto Máximo Permitido</div>
+                    <div className="text-2xl font-extrabold text-emerald-700 mt-1">{fmtBRL(simulacaoBalcao.descontoMaxValor)}</div>
+                    <div className="text-xs text-emerald-800 font-semibold mt-1">Até {fmtPct(simulacaoBalcao.descontoMaxPct)} de desconto</div>
                   </div>
 
                   <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-slate-500">
-                      Valor Mínimo Final
-                    </div>
-                    <div className="text-2xl font-extrabold text-slate-900 mt-1">
-                      {fmtBRL(simulacaoBalcao.precoMinimo)}
-                    </div>
-                    <div className="text-xs text-slate-500 mt-1">
-                      Parcela mín.: {fmtBRL(simulacaoBalcao.valorParcelaMin)} ({modalidadeAtual.parcelas}x)
-                    </div>
+                    <div className="text-xs font-semibold uppercase text-slate-500">Valor Mínimo Final</div>
+                    <div className="text-2xl font-extrabold text-slate-900 mt-1">{fmtBRL(simulacaoBalcao.precoMinimo)}</div>
+                    <div className="text-xs text-slate-500 mt-1">Parcela mín.: {fmtBRL(simulacaoBalcao.valorParcelaMin)} ({modalidadeAtual.parcelas}x)</div>
                   </div>
 
                   <div className="bg-slate-900 text-white rounded-2xl p-5 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-emerald-300">
-                      Valor Final Proposto
-                    </div>
-                    <div className="text-2xl font-extrabold text-emerald-400 mt-1">
-                      {fmtBRL(simulacaoReal.totalPacienteComJuros)}
-                    </div>
+                    <div className="text-xs font-semibold uppercase text-emerald-300">Valor Final Proposto</div>
+                    <div className="text-2xl font-extrabold text-emerald-400 mt-1">{fmtBRL(simulacaoReal.totalPacienteComJuros)}</div>
                     <div className="text-xs text-slate-300 mt-1">
-                      {modalidadeAtual.parcelas}x de {fmtBRL(simulacaoReal.parcelaRealPaciente)} • Desc.{" "}
-                      {fmtPct(simulacaoReal.descontoConcedidoPct)}
+                      {modalidadeAtual.parcelas}x de {fmtBRL(simulacaoReal.parcelaRealPaciente)} • Desc. {fmtPct(simulacaoReal.descontoConcedidoPct)}
                     </div>
                   </div>
                 </section>
@@ -1590,12 +1445,9 @@
                 {/* Comparativo por modalidade */}
                 <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm no-print">
                   <div className="mb-4">
-                    <h2 className="text-base font-bold text-slate-900">
-                      Desconto Máximo por Forma de Pagamento — {opAtual.nome}
-                    </h2>
+                    <h2 className="text-base font-bold text-slate-900">Desconto Máximo por Forma de Pagamento — {opAtual.nome}</h2>
                     <p className="text-xs text-slate-500">
-                      Clique em uma linha para selecionar a forma de pagamento • Parcela mínima de{" "}
-                      {fmtBRL(PARCELA_MINIMA_BRL)}
+                      Clique em uma linha para selecionar a forma de pagamento • Parcela mínima de {fmtBRL(PARCELA_MINIMA_BRL)}
                     </p>
                   </div>
                   <div className="overflow-x-auto">
@@ -1616,25 +1468,13 @@
                             <tr
                               key={mod.id}
                               onClick={() => setModalidadeId(mod.id)}
-                              className={`cursor-pointer transition ${
-                                selecionado ? "bg-emerald-50/80 font-medium" : "hover:bg-slate-50"
-                              }`}
+                              className={`cursor-pointer transition ${selecionado ? "bg-emerald-50/80 font-medium" : "hover:bg-slate-50"}`}
                             >
-                              <td className="py-2.5 px-3 whitespace-nowrap font-semibold text-slate-900">
-                                {mod.label}
-                              </td>
-                              <td className="py-2.5 px-3 whitespace-nowrap font-bold text-emerald-700">
-                                {fmtBRL(res.descontoMaxValor)}
-                              </td>
-                              <td className="py-2.5 px-3 whitespace-nowrap font-semibold text-emerald-700">
-                                {fmtPct(res.descontoMaxPct)}
-                              </td>
-                              <td className="py-2.5 px-3 whitespace-nowrap font-bold">
-                                {fmtBRL(res.precoMinimo)}
-                              </td>
-                              <td className="py-2.5 px-3 whitespace-nowrap">
-                                {fmtBRL(res.valorParcelaMin)}
-                              </td>
+                              <td className="py-2.5 px-3 whitespace-nowrap font-semibold text-slate-900">{mod.label}</td>
+                              <td className="py-2.5 px-3 whitespace-nowrap font-bold text-emerald-700">{fmtBRL(res.descontoMaxValor)}</td>
+                              <td className="py-2.5 px-3 whitespace-nowrap font-semibold text-emerald-700">{fmtPct(res.descontoMaxPct)}</td>
+                              <td className="py-2.5 px-3 whitespace-nowrap font-bold">{fmtBRL(res.precoMinimo)}</td>
+                              <td className="py-2.5 px-3 whitespace-nowrap">{fmtBRL(res.valorParcelaMin)}</td>
                             </tr>
                           );
                         })}
@@ -1651,129 +1491,147 @@
                 <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
                     <div className="text-xs font-semibold uppercase text-slate-500">Total Orçado</div>
-                    <div className="text-xl font-extrabold text-slate-900 mt-1">
-                      {fmtBRL(resumoRelatorio.totalOrcado)}
-                    </div>
+                    <div className="text-xl font-extrabold text-slate-900 mt-1">{fmtBRL(resumoRelatorio.totalOrcado)}</div>
                   </div>
                   <div className="bg-emerald-50 rounded-2xl border border-emerald-200 p-4 shadow-sm">
                     <div className="text-xs font-semibold uppercase text-emerald-800">Fechados</div>
-                    <div className="text-xl font-extrabold text-emerald-900 mt-1">
-                      {fmtBRL(resumoRelatorio.totalAceito)}
-                    </div>
-                    <div className="text-xs text-emerald-700 mt-0.5">
-                      Conversão: {fmtPct(resumoRelatorio.conversaoPct)}
-                    </div>
+                    <div className="text-xl font-extrabold text-emerald-900 mt-1">{fmtBRL(resumoRelatorio.totalAceito)}</div>
+                    <div className="text-xs text-emerald-700 mt-0.5">Conversão: {fmtPct(resumoRelatorio.conversaoPct)}</div>
                   </div>
                   <div className="bg-rose-50 rounded-2xl border border-rose-200 p-4 shadow-sm">
                     <div className="text-xs font-semibold uppercase text-rose-800">Rejeitados</div>
-                    <div className="text-xl font-extrabold text-rose-900 mt-1">
-                      {fmtBRL(resumoRelatorio.totalRejeitado)}
-                    </div>
+                    <div className="text-xl font-extrabold text-rose-900 mt-1">{fmtBRL(resumoRelatorio.totalRejeitado)}</div>
                   </div>
                   <div className="bg-amber-50 rounded-2xl border border-amber-200 p-4 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-amber-800">
-                      Em Negociação
-                    </div>
-                    <div className="text-xl font-extrabold text-amber-900 mt-1">
-                      {fmtBRL(resumoRelatorio.totalPendente)}
-                    </div>
+                    <div className="text-xs font-semibold uppercase text-amber-800">Em Negociação</div>
+                    <div className="text-xl font-extrabold text-amber-900 mt-1">{fmtBRL(resumoRelatorio.totalPendente)}</div>
                   </div>
                 </section>
 
-                <section className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col lg:flex-row lg:items-end justify-between gap-3">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 flex-1">
-                    <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Mês
-                      </label>
-                      <select
-                        value={filtroMes}
-                        onChange={(e) => setFiltroMes(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
-                      >
-                        <option value="todos">Todos os meses</option>
-                        {mesesDisponiveis.map((m) => (
-                          <option key={m} value={m}>{fmtMesBR(m)}</option>
-                        ))}
-                      </select>
+                <section className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-xs font-bold uppercase text-slate-600">
+                      Período Selecionado (máx. 60 dias):{" "}
+                      <span className="text-slate-900">
+                        {filtroDataInicio ? fmtDataBR(filtroDataInicio) : "Início"} — {filtroDataFim ? fmtDataBR(filtroDataFim) : "Fim"}
+                      </span>
                     </div>
-                    <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Status
-                      </label>
-                      <select
-                        value={filtroStatus}
-                        onChange={(e) => setFiltroStatus(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
-                      >
-                        <option value="todos">Todos</option>
-                        <option value="Em negociação">Em negociação</option>
-                        <option value="Fechado">Fechado</option>
-                        <option value="Parcial">Parcial</option>
-                        <option value="Reprovado">Reprovado</option>
-                        <option value="Cancelado">Cancelado</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Profissional
-                      </label>
-                      <select
-                        value={filtroProf}
-                        onChange={(e) => setFiltroProf(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
-                      >
-                        <option value="todos">Todos</option>
-                        {PROFISSIONAIS_PADRAO.map((p) => (
-                          <option key={p} value={p}>{p}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Consultor
-                      </label>
-                      <select
-                        value={filtroConsultor}
-                        onChange={(e) => setFiltroConsultor(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
-                      >
-                        <option value="todos">Todos</option>
-                        {CONSULTORES_OPCOES.map((c) => (
-                          <option key={c} value={c}>{c}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Buscar Paciente
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="Nome do paciente..."
-                        value={buscaPaciente}
-                        onChange={(e) => setBuscaPaciente(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                      />
-                    </div>
+                    <button
+                      type="button"
+                      onClick={aplicarMesVigenteRelatorio}
+                      className="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100"
+                    >
+                      Mês Vigente ({fmtMesNomeAno(hojeISO().slice(0, 7))})
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={exportarCSV}
-                    className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white whitespace-nowrap"
-                  >
-                    Exportar Planilha (.CSV)
-                  </button>
+
+                  <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 flex-1">
+                      <div>
+                        <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">De</label>
+                        <div className="relative flex items-center">
+                          <input
+                            type="text"
+                            readOnly
+                            value={filtroDataInicio ? fmtDataBR(filtroDataInicio) : ""}
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 pr-8 text-sm font-semibold bg-white"
+                          />
+                          <input
+                            type="date"
+                            value={filtroDataInicio}
+                            onChange={(e) => handleAlterarPeriodoInicio(e.target.value)}
+                            className="absolute right-2 w-5 h-5 opacity-70 cursor-pointer"
+                            title="Data inicial"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Até (máx. 60d)</label>
+                        <div className="relative flex items-center">
+                          <input
+                            type="text"
+                            readOnly
+                            value={filtroDataFim ? fmtDataBR(filtroDataFim) : ""}
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 pr-8 text-sm font-semibold bg-white"
+                          />
+                          <input
+                            type="date"
+                            value={filtroDataFim}
+                            min={filtroDataInicio || undefined}
+                            max={filtroDataInicio ? somarDiasISO(filtroDataInicio, 60) : undefined}
+                            onChange={(e) => handleAlterarPeriodoFim(e.target.value)}
+                            className="absolute right-2 w-5 h-5 opacity-70 cursor-pointer"
+                            title="Data final (máximo 60 dias)"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Status</label>
+                        <select
+                          value={filtroStatus}
+                          onChange={(e) => setFiltroStatus(e.target.value)}
+                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                        >
+                          <option value="todos">Todos</option>
+                          <option value="Em negociação">Em negociação</option>
+                          <option value="Fechado">Fechado</option>
+                          <option value="Parcial">Parcial</option>
+                          <option value="Reprovado">Reprovado</option>
+                          <option value="Cancelado">Cancelado</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Profissional</label>
+                        <select
+                          value={filtroProf}
+                          onChange={(e) => setFiltroProf(e.target.value)}
+                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                        >
+                          <option value="todos">Todos</option>
+                          {PROFISSIONAIS_PADRAO.map((p) => (
+                            <option key={p} value={p}>{p}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Consultor</label>
+                        <select
+                          value={filtroConsultor}
+                          onChange={(e) => setFiltroConsultor(e.target.value)}
+                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                        >
+                          <option value="todos">Todos</option>
+                          {CONSULTORES_OPCOES.map((c) => (
+                            <option key={c} value={c}>{c}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Buscar Paciente</label>
+                        <input
+                          type="text"
+                          placeholder="Nome do paciente..."
+                          value={buscaPaciente}
+                          onChange={(e) => setBuscaPaciente(e.target.value)}
+                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={exportarCSV}
+                      className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white whitespace-nowrap"
+                    >
+                      Exportar Planilha (.CSV)
+                    </button>
+                  </div>
                 </section>
 
                 <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                  <h2 className="text-base font-bold text-slate-900 mb-3">
-                    Planilha de Orçamentos Realizados
-                  </h2>
+                  <h2 className="text-base font-bold text-slate-900 mb-3">Planilha de Orçamentos Realizados</h2>
                   {orcamentosFiltrados.length === 0 ? (
                     <div className="text-center py-10 text-sm text-slate-500">
-                      Nenhum orçamento encontrado com os filtros atuais. Crie e salve um orçamento na aba{" "}
-                      <strong>Orçamento &amp; Simulador</strong>.
+                      Nenhum orçamento encontrado no período selecionado ({fmtDataBR(filtroDataInicio)} a {fmtDataBR(filtroDataFim)}).
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
@@ -1801,26 +1659,14 @@
                               <td className="py-2.5 px-3 whitespace-nowrap">{fmtDataBR(o.data)}</td>
                               <td className="py-2.5 px-3 font-semibold text-slate-900">
                                 {o.paciente}
-                                {o.telefone && (
-                                  <div className="text-xs font-normal text-slate-500">
-                                    {o.telefone}
-                                  </div>
-                                )}
+                                {o.telefone && <div className="text-xs font-normal text-slate-500">{o.telefone}</div>}
                               </td>
                               <td className="py-2.5 px-3 whitespace-nowrap">{o.profissional}</td>
-                              <td className="py-2.5 px-3 whitespace-nowrap font-semibold text-slate-800">
-                                {o.consultor || "—"}
-                              </td>
+                              <td className="py-2.5 px-3 whitespace-nowrap font-semibold text-slate-800">{o.consultor || "—"}</td>
                               <td className="py-2.5 px-3 whitespace-nowrap">{o.origem}</td>
-                              <td className="py-2.5 px-3 whitespace-nowrap font-bold">
-                                {fmtBRL(o.valorNegociado)}
-                              </td>
-                              <td className="py-2.5 px-3 whitespace-nowrap font-semibold text-emerald-700">
-                                {fmtBRL(o.valorAceito)}
-                              </td>
-                              <td className="py-2.5 px-3 whitespace-nowrap text-rose-700">
-                                {fmtBRL(o.valorRejeitado)}
-                              </td>
+                              <td className="py-2.5 px-3 whitespace-nowrap font-bold">{fmtBRL(o.valorNegociado)}</td>
+                              <td className="py-2.5 px-3 whitespace-nowrap font-semibold text-emerald-700">{fmtBRL(o.valorAceito)}</td>
+                              <td className="py-2.5 px-3 whitespace-nowrap text-rose-700">{fmtBRL(o.valorRejeitado)}</td>
                               <td className="py-2.5 px-3 whitespace-nowrap text-xs">
                                 <span className="font-semibold">{o.operadora}</span> • {o.modalidade}
                               </td>
@@ -1837,25 +1683,13 @@
                                   <option value="Cancelado">Cancelado</option>
                                 </select>
                               </td>
-                              <td className="py-2.5 px-3 whitespace-nowrap text-xs">
-                                {o.ligarDia ? fmtDataBR(o.ligarDia) : "—"}
-                              </td>
-                              <td className="py-2.5 px-3 text-xs text-slate-600 max-w-xs">
-                                {o.feedback || "—"}
-                              </td>
+                              <td className="py-2.5 px-3 whitespace-nowrap text-xs">{o.ligarDia ? fmtDataBR(o.ligarDia) : "—"}</td>
+                              <td className="py-2.5 px-3 text-xs text-slate-600 max-w-xs">{o.feedback || "—"}</td>
                               <td className="py-2.5 px-3 text-right whitespace-nowrap space-x-2">
-                                <button
-                                  type="button"
-                                  onClick={() => iniciarEdicaoOrcamento(o)}
-                                  className="text-xs font-bold text-emerald-700 hover:text-emerald-900"
-                                >
+                                <button type="button" onClick={() => iniciarEdicaoOrcamento(o)} className="text-xs font-bold text-emerald-700 hover:text-emerald-900">
                                   Editar
                                 </button>
-                                <button
-                                  type="button"
-                                  onClick={() => excluirRegistro(o.id)}
-                                  className="text-xs font-bold text-rose-600 hover:text-rose-800"
-                                >
+                                <button type="button" onClick={() => excluirRegistro(o.id)} className="text-xs font-bold text-rose-600 hover:text-rose-800">
                                   Excluir
                                 </button>
                               </td>
@@ -1876,15 +1710,13 @@
                   <div className="border-b border-slate-100 pb-3">
                     <h2 className="text-lg font-bold text-slate-900">Simulador Rápido Financeiro</h2>
                     <p className="text-xs text-slate-500">
-                      Calcule a sobra líquida da clínica após taxa da maquininha, IR ({fmtPct(params.irPct)}) e repasse do profissional ({fmtPct(params.repassePct)})
+                      Calcule a sobra líquida da clínica após taxa da maquininha, IR ({fmtPct(params.irPct)}) quando optado e repasse do profissional ({fmtPct(params.repassePct)}) sobre o líquido restante
                     </p>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Valor do Orçamento (R$)
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Valor do Orçamento (R$)</label>
                       <input
                         type="number"
                         min="0"
@@ -1895,9 +1727,7 @@
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Operadora / Maquininha
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Operadora / Maquininha</label>
                       <select
                         value={simFinOpId}
                         onChange={(e) => handleTrocarSimFinOp(e.target.value)}
@@ -1909,33 +1739,25 @@
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Forma de Pagamento / Parcelas
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Forma de Pagamento / Parcelas</label>
                       <select
                         value={simFinMod ? simFinMod.id : ""}
                         onChange={(e) => setSimFinModId(e.target.value)}
                         className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white"
                       >
                         {simFinOp.modalidades.map((m) => (
-                          <option key={m.id} value={m.id}>
-                            {m.label} • Taxa {fmtPct(m.taxaPct)}
-                          </option>
+                          <option key={m.id} value={m.id}>{m.label} • Taxa {fmtPct(m.taxaPct)}</option>
                         ))}
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Nota Fiscal / IR
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Nota Fiscal / IR</label>
                       <div className="grid grid-cols-2 gap-1.5">
                         <button
                           type="button"
                           onClick={() => setSimFinComNF(true)}
                           className={`py-2.5 px-2 rounded-xl text-xs font-bold border transition ${
-                            simFinComNF
-                              ? "bg-slate-900 text-white border-slate-900"
-                              : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+                            simFinComNF ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
                           }`}
                         >
                           Com NF
@@ -1944,9 +1766,7 @@
                           type="button"
                           onClick={() => setSimFinComNF(false)}
                           className={`py-2.5 px-2 rounded-xl text-xs font-bold border transition ${
-                            !simFinComNF
-                              ? "bg-emerald-600 text-white border-emerald-600"
-                              : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+                            !simFinComNF ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
                           }`}
                         >
                           Sem NF
@@ -1958,113 +1778,63 @@
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
                     <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                       <div className="text-xs font-semibold uppercase text-slate-500">Valor Cobrado</div>
-                      <div className="text-xl font-extrabold text-slate-900 mt-1">
-                        {fmtBRL(resultadoSimFin.bruto)}
-                      </div>
-                      <div className="text-xs text-slate-500 mt-1">
-                        {simFinMod ? simFinMod.label : ""}
-                      </div>
+                      <div className="text-xl font-extrabold text-slate-900 mt-1">{fmtBRL(resultadoSimFin.bruto)}</div>
+                      <div className="text-xs text-slate-500 mt-1">{simFinMod ? simFinMod.label : ""}</div>
                     </div>
 
                     <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4">
-                      <div className="text-xs font-semibold uppercase text-rose-800">
-                        Taxa Maquininha ({fmtPct(resultadoSimFin.taxaMaqPct)})
-                      </div>
-                      <div className="text-xl font-extrabold text-rose-700 mt-1">
-                        - {fmtBRL(resultadoSimFin.valorTaxaMaq)}
-                      </div>
-                      <div className="text-xs text-rose-800/80 mt-1">
-                        Líquido pós-taxa: {fmtBRL(resultadoSimFin.liquidoPosTaxa)}
-                      </div>
+                      <div className="text-xs font-semibold uppercase text-rose-800">Taxa Maquininha ({fmtPct(resultadoSimFin.taxaMaqPct)})</div>
+                      <div className="text-xl font-extrabold text-rose-700 mt-1">- {fmtBRL(resultadoSimFin.valorTaxaMaq)}</div>
+                      <div className="text-xs text-rose-800/80 mt-1">Líquido pós-taxa: {fmtBRL(resultadoSimFin.liquidoPosTaxa)}</div>
                     </div>
 
                     <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
-                      <div className="text-xs font-semibold uppercase text-amber-800">
-                        IR {resultadoSimFin.comNF ? fmtPct(resultadoSimFin.irPct) : "Isento"}
-                      </div>
-                      <div className="text-xl font-extrabold text-amber-800 mt-1">
-                        - {fmtBRL(resultadoSimFin.valorIR)}
-                      </div>
-                      <div className="text-xs text-amber-800/80 mt-1">
-                        {resultadoSimFin.comNF ? "Com emissão de NF" : "Sem NF / Sem IR"}
-                      </div>
+                      <div className="text-xs font-semibold uppercase text-amber-800">IR {resultadoSimFin.comNF ? fmtPct(resultadoSimFin.irPct) : "Isento"}</div>
+                      <div className="text-xl font-extrabold text-amber-800 mt-1">- {fmtBRL(resultadoSimFin.valorIR)}</div>
+                      <div className="text-xs text-amber-800/80 mt-1">Líquido pós-IR: {fmtBRL(resultadoSimFin.liquidoAposMaqEIR)}</div>
                     </div>
 
                     <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4">
-                      <div className="text-xs font-semibold uppercase text-indigo-800">
-                        Profissional ({fmtPct(resultadoSimFin.repassePct)})
-                      </div>
-                      <div className="text-xl font-extrabold text-indigo-800 mt-1">
-                        - {fmtBRL(resultadoSimFin.valorProfissional)}
-                      </div>
-                      <div className="text-xs text-indigo-800/80 mt-1">
-                        Repasse do dentista
-                      </div>
+                      <div className="text-xs font-semibold uppercase text-indigo-800">Profissional ({fmtPct(resultadoSimFin.repassePct)} s/ Líquido)</div>
+                      <div className="text-xl font-extrabold text-indigo-800 mt-1">- {fmtBRL(resultadoSimFin.valorProfissional)}</div>
+                      <div className="text-xs text-indigo-800/80 mt-1">Sobre {fmtBRL(resultadoSimFin.liquidoAposMaqEIR)}</div>
                     </div>
 
                     <div className="rounded-xl bg-slate-900 text-white p-4 shadow-sm">
-                      <div className="text-xs font-semibold uppercase text-emerald-300">
-                        Sobra Líquida Clínica
-                      </div>
-                      <div className="text-2xl font-extrabold text-emerald-400 mt-1">
-                        {fmtBRL(resultadoSimFin.sobraClinica)}
-                      </div>
-                      <div className="text-xs text-slate-300 mt-1">
-                        Margem líquida: {fmtPct(resultadoSimFin.margemClinicaPct)}
-                      </div>
+                      <div className="text-xs font-semibold uppercase text-emerald-300">Sobra Líquida Clínica</div>
+                      <div className="text-2xl font-extrabold text-emerald-400 mt-1">{fmtBRL(resultadoSimFin.sobraClinica)}</div>
+                      <div className="text-xs text-slate-300 mt-1">Margem líquida: {fmtPct(resultadoSimFin.margemClinicaPct)}</div>
                     </div>
                   </div>
                 </section>
 
                 <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                   <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-slate-500">
-                      Faturamento Bruto
-                    </div>
-                    <div className="text-xl font-extrabold text-slate-900 mt-1">
-                      {fmtBRL(totaisFinanceiro.bruto)}
-                    </div>
+                    <div className="text-xs font-semibold uppercase text-slate-500">Faturamento Bruto</div>
+                    <div className="text-xl font-extrabold text-slate-900 mt-1">{fmtBRL(totaisFinanceiro.bruto)}</div>
                   </div>
                   <div className="bg-rose-50 rounded-2xl border border-rose-200 p-4 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-rose-800">
-                      Total Taxas Maquininha
-                    </div>
-                    <div className="text-xl font-extrabold text-rose-800 mt-1">
-                      - {fmtBRL(totaisFinanceiro.taxaMaq)}
-                    </div>
+                    <div className="text-xs font-semibold uppercase text-rose-800">Total Taxas Maquininha</div>
+                    <div className="text-xl font-extrabold text-rose-800 mt-1">- {fmtBRL(totaisFinanceiro.taxaMaq)}</div>
                   </div>
                   <div className="bg-amber-50 rounded-2xl border border-amber-200 p-4 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-amber-800">
-                      Total IR ({fmtPct(params.irPct)})
-                    </div>
-                    <div className="text-xl font-extrabold text-amber-900 mt-1">
-                      - {fmtBRL(totaisFinanceiro.ir)}
-                    </div>
+                    <div className="text-xs font-semibold uppercase text-amber-800">Total IR ({fmtPct(params.irPct)})</div>
+                    <div className="text-xl font-extrabold text-amber-900 mt-1">- {fmtBRL(totaisFinanceiro.ir)}</div>
                   </div>
                   <div className="bg-indigo-50 rounded-2xl border border-indigo-200 p-4 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-indigo-800">
-                      Total Profissional ({fmtPct(params.repassePct)})
-                    </div>
-                    <div className="text-xl font-extrabold text-indigo-900 mt-1">
-                      - {fmtBRL(totaisFinanceiro.profissional)}
-                    </div>
+                    <div className="text-xs font-semibold uppercase text-indigo-800">Total Profissional ({fmtPct(params.repassePct)} s/ Líquido)</div>
+                    <div className="text-xl font-extrabold text-indigo-900 mt-1">- {fmtBRL(totaisFinanceiro.profissional)}</div>
                   </div>
                   <div className="bg-emerald-600 text-white rounded-2xl p-4 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-emerald-100">
-                      Sobra Total Clínica
-                    </div>
-                    <div className="text-xl font-extrabold text-white mt-1">
-                      {fmtBRL(totaisFinanceiro.sobraClinica)}
-                    </div>
+                    <div className="text-xs font-semibold uppercase text-emerald-100">Sobra Total Clínica</div>
+                    <div className="text-xl font-extrabold text-white mt-1">{fmtBRL(totaisFinanceiro.sobraClinica)}</div>
                   </div>
                 </section>
 
                 <section className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Mês
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Mês</label>
                       <select
                         value={filtroFinMes}
                         onChange={(e) => setFiltroFinMes(e.target.value)}
@@ -2072,14 +1842,12 @@
                       >
                         <option value="todos">Todos os meses</option>
                         {mesesDisponiveis.map((m) => (
-                          <option key={m} value={m}>{fmtMesBR(m)}</option>
+                          <option key={m} value={m}>{fmtMesNomeAno(m)}</option>
                         ))}
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Status
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Status</label>
                       <select
                         value={filtroFinStatus}
                         onChange={(e) => setFiltroFinStatus(e.target.value)}
@@ -2094,9 +1862,7 @@
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Profissional
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Profissional</label>
                       <select
                         value={filtroFinProf}
                         onChange={(e) => setFiltroFinProf(e.target.value)}
@@ -2113,11 +1879,9 @@
 
                 <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                   <div className="mb-3">
-                    <h2 className="text-base font-bold text-slate-900">
-                      Detalhamento Financeiro por Orçamento Feito
-                    </h2>
+                    <h2 className="text-base font-bold text-slate-900">Detalhamento Financeiro por Orçamento Feito</h2>
                     <p className="text-xs text-slate-500">
-                      Desmembramento de taxa da operadora, IR ({fmtPct(params.irPct)}), repasse do profissional ({fmtPct(params.repassePct)}) e sobra líquida da clínica
+                      Desmembramento de taxa da operadora, IR ({fmtPct(params.irPct)}) quando optado, repasse do profissional ({fmtPct(params.repassePct)} sobre o líquido pós-taxa e IR) e sobra líquida da clínica
                     </p>
                   </div>
 
@@ -2179,21 +1943,11 @@
                               <td className="py-2.5 px-3 whitespace-nowrap text-xs">
                                 <span className="font-semibold">{o.operadora}</span> • {o.modalidade}
                               </td>
-                              <td className="py-2.5 px-3 whitespace-nowrap font-bold text-slate-900">
-                                {fmtBRL(o.fin.bruto)}
-                              </td>
-                              <td className="py-2.5 px-3 whitespace-nowrap text-rose-700">
-                                - {fmtBRL(o.fin.valorTaxaMaq)}
-                              </td>
-                              <td className="py-2.5 px-3 whitespace-nowrap text-amber-800">
-                                - {fmtBRL(o.fin.valorIR)}
-                              </td>
-                              <td className="py-2.5 px-3 whitespace-nowrap text-indigo-800">
-                                - {fmtBRL(o.fin.valorProfissional)}
-                              </td>
-                              <td className="py-2.5 px-3 whitespace-nowrap font-extrabold text-emerald-700">
-                                {fmtBRL(o.fin.sobraClinica)}
-                              </td>
+                              <td className="py-2.5 px-3 whitespace-nowrap font-bold text-slate-900">{fmtBRL(o.fin.bruto)}</td>
+                              <td className="py-2.5 px-3 whitespace-nowrap text-rose-700">- {fmtBRL(o.fin.valorTaxaMaq)}</td>
+                              <td className="py-2.5 px-3 whitespace-nowrap text-amber-800">- {fmtBRL(o.fin.valorIR)}</td>
+                              <td className="py-2.5 px-3 whitespace-nowrap text-indigo-800">- {fmtBRL(o.fin.valorProfissional)}</td>
+                              <td className="py-2.5 px-3 whitespace-nowrap font-extrabold text-emerald-700">{fmtBRL(o.fin.sobraClinica)}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -2204,21 +1958,171 @@
               </div>
             )}
 
-            {/* ABA 4: SERVIÇOS */}
+            {/* ABA 4: NOTA FISCAL */}
+            {aba === "nf" && (
+              <div className="space-y-6">
+                <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="bg-amber-50 rounded-2xl border border-amber-200 p-4 shadow-sm">
+                    <div className="text-xs font-semibold uppercase text-amber-800">NFs Pendentes de Emissão</div>
+                    <div className="text-xl font-extrabold text-amber-900 mt-1">{resumoNF.qtdPendentes}</div>
+                    <div className="text-xs text-amber-800 mt-0.5">Valor pendente: {fmtBRL(resumoNF.valorPendenteNF)}</div>
+                  </div>
+                  <div className="bg-emerald-50 rounded-2xl border border-emerald-200 p-4 shadow-sm">
+                    <div className="text-xs font-semibold uppercase text-emerald-800">NFs Emitidas</div>
+                    <div className="text-xl font-extrabold text-emerald-900 mt-1">{resumoNF.qtdEmitidas}</div>
+                  </div>
+                  <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div className="text-xs font-semibold uppercase text-slate-500">Total com Solicitação de NF</div>
+                    <div className="text-xl font-extrabold text-slate-900 mt-1">{resumoNF.qtdTotal}</div>
+                  </div>
+                  <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div className="text-xs font-semibold uppercase text-slate-500">Valor Total em NF</div>
+                    <div className="text-xl font-extrabold text-slate-900 mt-1">{fmtBRL(resumoNF.valorTotalNF)}</div>
+                  </div>
+                </section>
+
+                <section className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Situação da Emissão</label>
+                      <select
+                        value={filtroNfStatusEmissao}
+                        onChange={(e) => setFiltroNfStatusEmissao(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                      >
+                        <option value="todos">Todas</option>
+                        <option value="Pendente">Pendente</option>
+                        <option value="Emitida">Emitida</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Consultor</label>
+                      <select
+                        value={filtroNfConsultor}
+                        onChange={(e) => setFiltroNfConsultor(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                      >
+                        <option value="todos">Todos</option>
+                        {CONSULTORES_OPCOES.map((c) => (
+                          <option key={c} value={c}>{c}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Buscar Paciente / Nº NF</label>
+                      <input
+                        type="text"
+                        placeholder="Nome do paciente ou número da NF..."
+                        value={buscaNf}
+                        onChange={(e) => setBuscaNf(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                      />
+                    </div>
+                  </div>
+                </section>
+
+                <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                  <div className="mb-3">
+                    <h2 className="text-base font-bold text-slate-900">Controle de Emissão de Notas Fiscais</h2>
+                    <p className="text-xs text-slate-500">Lista automática dos orçamentos em que o paciente optou por receber Nota Fiscal</p>
+                  </div>
+
+                  {listaNfFiltrada.length === 0 ? (
+                    <div className="text-center py-10 text-sm text-slate-500">
+                      Nenhum orçamento com solicitação de Nota Fiscal encontrado.
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                          <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                            <th className="py-2.5 px-3 font-semibold">Data Orç.</th>
+                            <th className="py-2.5 px-3 font-semibold">Paciente</th>
+                            <th className="py-2.5 px-3 font-semibold">Consultor</th>
+                            <th className="py-2.5 px-3 font-semibold">Status Orç.</th>
+                            <th className="py-2.5 px-3 font-semibold">Valor</th>
+                            <th className="py-2.5 px-3 font-semibold">Situação NF</th>
+                            <th className="py-2.5 px-3 font-semibold">Nº da NF</th>
+                            <th className="py-2.5 px-3 font-semibold">Data Emissão</th>
+                            <th className="py-2.5 px-3 font-semibold">Observação NF</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {listaNfFiltrada.map((o) => {
+                            const sitNf = (o.nfStatus || "Pendente") === "Emitida" ? "Emitida" : "Pendente";
+                            return (
+                              <tr key={o.id} className="hover:bg-slate-50">
+                                <td className="py-2.5 px-3 whitespace-nowrap">{fmtDataBR(o.data)}</td>
+                                <td className="py-2.5 px-3 font-semibold text-slate-900">{o.paciente}</td>
+                                <td className="py-2.5 px-3 whitespace-nowrap font-semibold text-slate-800">{o.consultor || "—"}</td>
+                                <td className="py-2.5 px-3 whitespace-nowrap">{o.status}</td>
+                                <td className="py-2.5 px-3 whitespace-nowrap font-bold">{fmtBRL(o.valorNegociado)}</td>
+                                <td className="py-2.5 px-3 whitespace-nowrap">
+                                  <select
+                                    value={sitNf}
+                                    onChange={(e) => atualizarControleNF(o.id, "nfStatus", e.target.value)}
+                                    className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${
+                                      sitNf === "Emitida" ? "bg-emerald-50 text-emerald-800 border-emerald-300" : "bg-amber-50 text-amber-800 border-amber-300"
+                                    }`}
+                                  >
+                                    <option value="Pendente">Pendente</option>
+                                    <option value="Emitida">Emitida</option>
+                                  </select>
+                                </td>
+                                <td className="py-2.5 px-3 whitespace-nowrap">
+                                  <input
+                                    type="text"
+                                    placeholder="Nº NF"
+                                    value={o.nfNumero || ""}
+                                    onChange={(e) => atualizarControleNF(o.id, "nfNumero", e.target.value)}
+                                    className="w-28 rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold"
+                                  />
+                                </td>
+                                <td className="py-2.5 px-3 whitespace-nowrap">
+                                  <div className="relative flex items-center">
+                                    <input
+                                      type="text"
+                                      readOnly
+                                      placeholder="dd/mm/aaaa"
+                                      value={o.nfDataEmissao ? fmtDataBR(o.nfDataEmissao) : ""}
+                                      className="w-28 rounded-lg border border-slate-300 px-2 py-1 pr-6 text-xs bg-white"
+                                    />
+                                    <input
+                                      type="date"
+                                      value={o.nfDataEmissao || ""}
+                                      onChange={(e) => atualizarControleNF(o.id, "nfDataEmissao", e.target.value)}
+                                      className="absolute right-1 w-4 h-4 opacity-70 cursor-pointer"
+                                    />
+                                  </div>
+                                </td>
+                                <td className="py-2.5 px-3">
+                                  <input
+                                    type="text"
+                                    placeholder="Ex: Enviada por WhatsApp..."
+                                    value={o.nfObs || ""}
+                                    onChange={(e) => atualizarControleNF(o.id, "nfObs", e.target.value)}
+                                    className="w-44 rounded-lg border border-slate-300 px-2 py-1 text-xs"
+                                  />
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+              </div>
+            )}
+
+            {/* ABA 5: SERVIÇOS */}
             {aba === "servicos" && (
               <div className="space-y-6">
                 <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                  <h2 className="text-base font-bold text-slate-900 mb-3">
-                    Adicionar Novo Procedimento / Serviço
-                  </h2>
-                  <form
-                    onSubmit={adicionarServicoCatalogo}
-                    className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end"
-                  >
+                  <h2 className="text-base font-bold text-slate-900 mb-3">Adicionar Novo Procedimento / Serviço</h2>
+                  <form onSubmit={adicionarServicoCatalogo} className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
                     <div className="sm:col-span-2">
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Nome do Procedimento *
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Nome do Procedimento *</label>
                       <input
                         type="text"
                         placeholder="Ex: Faceta em Resina, Clareamento..."
@@ -2228,9 +2132,7 @@
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Especialidade
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Especialidade</label>
                       <input
                         type="text"
                         placeholder="Ex: Prótese, Cirurgia..."
@@ -2240,9 +2142,7 @@
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Valor de Tabela (R$)
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Valor de Tabela (R$)</label>
                       <input
                         type="number"
                         min="0"
@@ -2255,9 +2155,7 @@
                     </div>
                     <div className="flex gap-2">
                       <div className="flex-1">
-                        <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                          Desc. Máx. (%)
-                        </label>
+                        <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Desc. Máx. (%)</label>
                         <input
                           type="number"
                           min="0"
@@ -2268,10 +2166,7 @@
                           className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
                         />
                       </div>
-                      <button
-                        type="submit"
-                        className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white whitespace-nowrap"
-                      >
+                      <button type="submit" className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white whitespace-nowrap">
                         + Salvar
                       </button>
                     </div>
@@ -2281,12 +2176,8 @@
                 <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                     <div>
-                      <h2 className="text-base font-bold text-slate-900">
-                        Tabela de Procedimentos, Valores e Limites de Desconto
-                      </h2>
-                      <p className="text-xs text-slate-500">
-                        Edite o valor ou o limite máximo de desconto de qualquer procedimento
-                      </p>
+                      <h2 className="text-base font-bold text-slate-900">Tabela de Procedimentos, Valores e Limites de Desconto</h2>
+                      <p className="text-xs text-slate-500">Edite o valor ou o limite máximo de desconto de qualquer procedimento</p>
                     </div>
                     <input
                       type="text"
@@ -2319,9 +2210,7 @@
                                 <input
                                   type="text"
                                   value={s.nome}
-                                  onChange={(e) =>
-                                    atualizarServicoCatalogo(s.id, "nome", e.target.value)
-                                  }
+                                  onChange={(e) => atualizarServicoCatalogo(s.id, "nome", e.target.value)}
                                   className="w-full rounded-lg border border-slate-300 px-2.5 py-1 text-sm font-semibold"
                                 />
                               </td>
@@ -2329,9 +2218,7 @@
                                 <input
                                   type="text"
                                   value={s.especialidade || ""}
-                                  onChange={(e) =>
-                                    atualizarServicoCatalogo(s.id, "especialidade", e.target.value)
-                                  }
+                                  onChange={(e) => atualizarServicoCatalogo(s.id, "especialidade", e.target.value)}
                                   className="w-32 rounded-lg border border-slate-300 px-2.5 py-1 text-xs text-slate-700"
                                 />
                               </td>
@@ -2341,9 +2228,7 @@
                                   min="0"
                                   step="10"
                                   value={s.valor}
-                                  onChange={(e) =>
-                                    atualizarServicoCatalogo(s.id, "valor", e.target.value)
-                                  }
+                                  onChange={(e) => atualizarServicoCatalogo(s.id, "valor", e.target.value)}
                                   className="w-28 rounded-lg border border-slate-300 px-2.5 py-1 text-sm font-bold text-right"
                                 />
                               </td>
@@ -2354,24 +2239,14 @@
                                   max="100"
                                   step="0.5"
                                   value={s.maxDescontoPct}
-                                  onChange={(e) =>
-                                    atualizarServicoCatalogo(s.id, "maxDescontoPct", e.target.value)
-                                  }
+                                  onChange={(e) => atualizarServicoCatalogo(s.id, "maxDescontoPct", e.target.value)}
                                   className="w-24 rounded-lg border border-slate-300 px-2.5 py-1 text-sm font-bold text-right"
                                 />
                               </td>
-                              <td className="py-2 px-3 whitespace-nowrap font-bold text-emerald-700">
-                                {fmtBRL(descValor)}
-                              </td>
-                              <td className="py-2 px-3 whitespace-nowrap font-semibold text-slate-900">
-                                {fmtBRL(minValor)}
-                              </td>
+                              <td className="py-2 px-3 whitespace-nowrap font-bold text-emerald-700">{fmtBRL(descValor)}</td>
+                              <td className="py-2 px-3 whitespace-nowrap font-semibold text-slate-900">{fmtBRL(minValor)}</td>
                               <td className="py-2 px-3 text-right">
-                                <button
-                                  type="button"
-                                  onClick={() => excluirServicoCatalogo(s.id)}
-                                  className="text-xs font-bold text-rose-600 hover:text-rose-800"
-                                >
+                                <button type="button" onClick={() => excluirServicoCatalogo(s.id)} className="text-xs font-bold text-rose-600 hover:text-rose-800">
                                   Excluir
                                 </button>
                               </td>
@@ -2385,18 +2260,14 @@
               </div>
             )}
 
-            {/* ABA 5: TAXAS E PARÂMETROS */}
+            {/* ABA 6: TAXAS E PARÂMETROS */}
             {aba === "parametros" && (
               <div className="space-y-6">
                 <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                     <div>
-                      <h2 className="text-base font-bold text-slate-900">
-                        Parâmetros das Operadoras
-                      </h2>
-                      <p className="text-xs text-slate-500">
-                        Alterações salvas automaticamente no navegador
-                      </p>
+                      <h2 className="text-base font-bold text-slate-900">Parâmetros das Operadoras</h2>
+                      <p className="text-xs text-slate-500">Alterações salvas automaticamente no navegador</p>
                     </div>
                     <button
                       type="button"
@@ -2409,44 +2280,32 @@
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Teto Máximo à Vista — Dinheiro / PIX (%)
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Teto Máximo à Vista — Dinheiro / PIX (%)</label>
                       <input
                         type="number"
                         step="0.01"
                         value={params.tetoAVistaPct}
-                        onChange={(e) =>
-                          setParams((p) => ({ ...p, tetoAVistaPct: Number(e.target.value) || 0 }))
-                        }
+                        onChange={(e) => setParams((p) => ({ ...p, tetoAVistaPct: Number(e.target.value) || 0 }))}
                         className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Imposto de Renda — IR (%)
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Imposto de Renda — IR (%)</label>
                       <input
                         type="number"
                         step="0.01"
                         value={params.irPct}
-                        onChange={(e) =>
-                          setParams((p) => ({ ...p, irPct: Number(e.target.value) || 0 }))
-                        }
+                        onChange={(e) => setParams((p) => ({ ...p, irPct: Number(e.target.value) || 0 }))}
                         className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Repasse do Profissional (%)
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Repasse do Profissional (% s/ Líquido)</label>
                       <input
                         type="number"
                         step="0.01"
                         value={params.repassePct}
-                        onChange={(e) =>
-                          setParams((p) => ({ ...p, repassePct: Number(e.target.value) || 0 }))
-                        }
+                        onChange={(e) => setParams((p) => ({ ...p, repassePct: Number(e.target.value) || 0 }))}
                         className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
                       />
                     </div>
@@ -2454,20 +2313,11 @@
                 </section>
 
                 <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                  <h2 className="text-base font-bold text-slate-900 mb-1">
-                    Criar Nova Maquininha / Operadora
-                  </h2>
-                  <p className="text-xs text-slate-500 mb-4">
-                    Cadastre novas maquininhas e ajuste cada parcela individualmente na seção abaixo
-                  </p>
-                  <form
-                    onSubmit={criarNovaMaquininha}
-                    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
-                  >
+                  <h2 className="text-base font-bold text-slate-900 mb-1">Criar Nova Maquininha / Operadora</h2>
+                  <p className="text-xs text-slate-500 mb-4">Cadastre novas maquininhas e ajuste cada parcela individualmente na seção abaixo</p>
+                  <form onSubmit={criarNovaMaquininha} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                     <div className="lg:col-span-2">
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Nome da Maquininha *
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Nome da Maquininha *</label>
                       <input
                         type="text"
                         placeholder="Ex: Stone, PagSeguro, InfinitePay..."
@@ -2477,9 +2327,7 @@
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Máx. Parcelas (Crédito)
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Máx. Parcelas (Crédito)</label>
                       <input
                         type="number"
                         min="1"
@@ -2490,9 +2338,7 @@
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Taxa Parcelada Padrão (%)
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Taxa Parcelada Padrão (%)</label>
                       <input
                         type="number"
                         step="0.01"
@@ -2502,73 +2348,30 @@
                       />
                     </div>
                     <div>
-                      <button
-                        type="submit"
-                        className="w-full px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white"
-                      >
+                      <button type="submit" className="w-full px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white">
                         + Adicionar Maquininha
                       </button>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Taxa Dinheiro (%)
-                      </label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={novaMaqTaxaDinheiro}
-                        onChange={(e) => setNovaMaqTaxaDinheiro(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
-                      />
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Taxa Dinheiro (%)</label>
+                      <input type="number" step="0.01" value={novaMaqTaxaDinheiro} onChange={(e) => setNovaMaqTaxaDinheiro(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Taxa PIX (%)
-                      </label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={novaMaqTaxaPix}
-                        onChange={(e) => setNovaMaqTaxaPix(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
-                      />
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Taxa PIX (%)</label>
+                      <input type="number" step="0.01" value={novaMaqTaxaPix} onChange={(e) => setNovaMaqTaxaPix(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Taxa Débito (%)
-                      </label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={novaMaqTaxaDebito}
-                        onChange={(e) => setNovaMaqTaxaDebito(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
-                      />
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Taxa Débito (%)</label>
+                      <input type="number" step="0.01" value={novaMaqTaxaDebito} onChange={(e) => setNovaMaqTaxaDebito(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Taxa Crédito 1x (%)
-                      </label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={novaMaqTaxa1x}
-                        onChange={(e) => setNovaMaqTaxa1x(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
-                      />
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Taxa Crédito 1x (%)</label>
+                      <input type="number" step="0.01" value={novaMaqTaxa1x} onChange={(e) => setNovaMaqTaxa1x(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Taxa Máx. Ref. (%)
-                      </label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={novaMaqTaxaRef}
-                        onChange={(e) => setNovaMaqTaxaRef(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
-                      />
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Taxa Máx. Ref. (%)</label>
+                      <input type="number" step="0.01" value={novaMaqTaxaRef} onChange={(e) => setNovaMaqTaxaRef(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
                     </div>
                   </form>
                 </section>
@@ -2583,9 +2386,7 @@
                           type="button"
                           onClick={() => setOpEditId(key)}
                           className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
-                            opEditId === key
-                              ? "bg-slate-900 text-white"
-                              : "bg-slate-100 text-slate-700"
+                            opEditId === key ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"
                           }`}
                         >
                           {op.nome}
@@ -2596,9 +2397,7 @@
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Parcela de Referência ({opEdit.nome})
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Parcela de Referência ({opEdit.nome})</label>
                       <input
                         type="number"
                         min="1"
@@ -2608,10 +2407,7 @@
                             ...prev,
                             operadoras: {
                               ...prev.operadoras,
-                              [opEditId]: {
-                                ...prev.operadoras[opEditId],
-                                parcelaReferencia: Math.max(1, Number(e.target.value) || 1)
-                              }
+                              [opEditId]: { ...prev.operadoras[opEditId], parcelaReferencia: Math.max(1, Number(e.target.value) || 1) }
                             }
                           }))
                         }
@@ -2619,9 +2415,7 @@
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Taxa Máxima de Referência (%)
-                      </label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Taxa Máxima de Referência (%)</label>
                       <input
                         type="number"
                         step="0.01"
@@ -2631,10 +2425,7 @@
                             ...prev,
                             operadoras: {
                               ...prev.operadoras,
-                              [opEditId]: {
-                                ...prev.operadoras[opEditId],
-                                taxaMaximaReferenciaPct: Number(e.target.value) || 0
-                              }
+                              [opEditId]: { ...prev.operadoras[opEditId], taxaMaximaReferenciaPct: Number(e.target.value) || 0 }
                             }
                           }))
                         }
@@ -2645,10 +2436,7 @@
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {opEdit.modalidades.map((mod) => (
-                      <div
-                        key={mod.id}
-                        className="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2"
-                      >
+                      <div key={mod.id} className="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
                         <div className="text-sm font-bold text-slate-800">{mod.label}</div>
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs text-slate-500">Taxa Clínica:</span>
@@ -2657,9 +2445,7 @@
                               type="number"
                               step="0.01"
                               value={mod.taxaPct}
-                              onChange={(e) =>
-                                atualizarTaxaModalidade(opEditId, mod.id, "taxaPct", e.target.value)
-                              }
+                              onChange={(e) => atualizarTaxaModalidade(opEditId, mod.id, "taxaPct", e.target.value)}
                               className="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-right"
                             />
                             <span className="text-xs text-slate-500">%</span>
@@ -2673,14 +2459,7 @@
                                 type="number"
                                 step="0.01"
                                 value={mod.taxaClientePct || 0}
-                                onChange={(e) =>
-                                  atualizarTaxaModalidade(
-                                    opEditId,
-                                    mod.id,
-                                    "taxaClientePct",
-                                    e.target.value
-                                  )
-                                }
+                                onChange={(e) => atualizarTaxaModalidade(opEditId, mod.id, "taxaClientePct", e.target.value)}
                                 className="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-right"
                               />
                               <span className="text-xs text-slate-500">%</span>
