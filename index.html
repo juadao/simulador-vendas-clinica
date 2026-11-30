@@ -1345,14 +1345,10 @@
                 <h1 className="text-xl sm:text-2xl font-bold mt-0.5">
                   Gerador de Orçamentos e Simulador de Descontos
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-300 mt-1">
-                  {servicos.length} procedimentos cadastrados • Teto à vista: {fmtPct(params.tetoAVistaPct)} • Capim, Mercado Pago e Cielo
-                </p>
               </div>
               <nav className="flex flex-wrap gap-2">
                 {[
                   { id: "balcao", label: "Orçamento & Simulador" },
-                  { id: "real", label: "Simulador Real" },
                   { id: "relatorio", label: `Relatório (${orcamentos.length})` },
                   { id: "servicos", label: `Serviços (${servicos.length})` },
                   { id: "parametros", label: "Taxas e Parâmetros" }
@@ -1795,109 +1791,6 @@
                         })}
                       </tbody>
                     </table>
-                  </div>
-                </section>
-              </div>
-            )}
-
-            {aba === "real" && (
-              <div className="space-y-6">
-                <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-                  <div>
-                    <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                      Operadora
-                    </label>
-                    <select
-                      value={operadoraId}
-                      onChange={(e) => handleTrocarOperadora(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white"
-                    >
-                      <option value="capim">Capim</option>
-                      <option value="mercadopago">Mercado Pago</option>
-                      <option value="cielo">Cielo</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                      Forma de Pagamento
-                    </label>
-                    <select
-                      value={modalidadeAtual.id}
-                      onChange={(e) => setModalidadeId(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white"
-                    >
-                      {modalidadesPermitidas.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                      Valor Cobrado na Clínica (R$)
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      step="10"
-                      value={valorNegociadoFinal}
-                      onChange={(e) => setValorNegociadoFinal(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-base font-bold"
-                    />
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-xs text-slate-500">Desconto Concedido vs. Tabela ({fmtBRL(valorTabela)})</div>
-                    <div className="text-base font-extrabold text-slate-900 mt-0.5">
-                      {fmtPct(simulacaoReal.descontoConcedidoPct)} ({fmtBRL(simulacaoReal.descontoConcedidoValor)})
-                    </div>
-                  </div>
-                </section>
-
-                {simulacaoReal.status === "abaixo_minimo" && (
-                  <div className="rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-950 p-4 text-sm font-medium">
-                    <strong>Desconto acima do limite permitido:</strong> O valor ({fmtBRL(Number(valorNegociadoFinal) || 0)}) está{" "}
-                    <strong>{fmtBRL(simulacaoBalcao.precoMinimo - (Number(valorNegociadoFinal) || 0))}</strong> abaixo do valor mínimo permitido ({fmtBRL(simulacaoBalcao.precoMinimo)}).
-                  </div>
-                )}
-
-                {(simulacaoReal.status === "dentro_politica" || simulacaoReal.status === "no_limite") && (
-                  <div className="rounded-2xl border-2 border-emerald-300 bg-emerald-50 text-emerald-950 p-4 text-sm font-medium">
-                    <strong>Dentro do limite de desconto:</strong> Desconto de{" "}
-                    <strong>{fmtPct(simulacaoReal.descontoConcedidoPct)}</strong> ({fmtBRL(simulacaoReal.descontoConcedidoValor)}) dentro do teto máximo de{" "}
-                    <strong>{fmtPct(simulacaoBalcao.descontoMaxPct)}</strong> ({fmtBRL(simulacaoBalcao.descontoMaxValor)}).
-                  </div>
-                )}
-
-                <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-slate-500">Desconto Máximo Permitido</div>
-                    <div className="text-2xl font-extrabold text-emerald-700 mt-1">
-                      {fmtBRL(simulacaoBalcao.descontoMaxValor)}
-                    </div>
-                    <div className="text-xs text-slate-500 mt-1">
-                      Até {fmtPct(simulacaoBalcao.descontoMaxPct)} • Mínimo {fmtBRL(simulacaoBalcao.precoMinimo)}
-                    </div>
-                  </div>
-
-                  <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-slate-500">Desconto Concedido Agora</div>
-                    <div className="text-2xl font-extrabold text-slate-900 mt-1">
-                      {fmtBRL(simulacaoReal.descontoConcedidoValor)}
-                    </div>
-                    <div className="text-xs text-slate-500 mt-1">
-                      {fmtPct(simulacaoReal.descontoConcedidoPct)} sobre a tabela
-                    </div>
-                  </div>
-
-                  <div className="bg-slate-900 text-white rounded-2xl p-5 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-emerald-300">Total do Paciente</div>
-                    <div className="text-2xl font-extrabold text-emerald-400 mt-1">
-                      {fmtBRL(simulacaoReal.totalPacienteComJuros)}
-                    </div>
-                    <div className="text-xs text-slate-300 mt-1">
-                      {modalidadeAtual.parcelas}x de {fmtBRL(simulacaoReal.parcelaRealPaciente)}
-                    </div>
                   </div>
                 </section>
               </div>
