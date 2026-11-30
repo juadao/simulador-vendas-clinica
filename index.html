@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Orçamentos e Simulador de Descontos — Clínica</title>
+  <title>Orçamentos e Simulador de Descontos – Clínica</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <style>
-    body { font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
@@ -22,12 +24,14 @@
   <script type="text/babel">
     const { useState, useMemo, useEffect } = React;
 
+    // Constantes de política comercial e chaves de armazenamento local
     const PARCELA_MINIMA_BRL = 100;
-    const PARAMS_KEY = "clinica_politica_vendas_params_v4";
-    const SERVICOS_KEY = "clinica_catalogo_servicos_v4";
-    const ORCAMENTOS_KEY = "clinica_orcamentos_salvos_v4";
+    const PARAMS_KEY = "clinica_politica_vendas_params_v5";
+    const SERVICOS_KEY = "clinica_catalogo_servicos_v5";
+    const ORCAMENTOS_KEY = "clinica_orcamentos_salvos_v5";
 
     const PROFISSIONAIS_PADRAO = ["Neto", "Pamella", "Ana Júlia", "Miriam", "Mariana", "Vinícius"];
+    const CONSULTORES_OPCOES = ["Julia", "Dani", "Neto", "Mari"];
     const ORIGENS_PADRAO = [
       "Indicação",
       "Paciente",
@@ -42,665 +46,25 @@
     ];
 
     const DEFAULT_SERVICOS = [
-  {
-    "id": "srv_2",
-    "nome": "Ajuste de oclusão",
-    "especialidade": "Dentística",
-    "valor": 150.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_3",
-    "nome": "Aparelho Móvel Contenção",
-    "especialidade": "Ortodontia",
-    "valor": 1300.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_4",
-    "nome": "Aparelho móvel expansor",
-    "especialidade": "Ortodontia",
-    "valor": 1700.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_5",
-    "nome": "Bichectomia",
-    "especialidade": "Cirurgia",
-    "valor": 1300.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_6",
-    "nome": "Braquetes",
-    "especialidade": "Ortodontia",
-    "valor": 20.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_7",
-    "nome": "Canal + Pino + Coroa",
-    "especialidade": "Endodontia",
-    "valor": 2200.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_8",
-    "nome": "Canal + Urgencia",
-    "especialidade": "Cirurgia",
-    "valor": 1650.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_9",
-    "nome": "Canal 3 raízes",
-    "especialidade": "Endodontia",
-    "valor": 1400.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_10",
-    "nome": "Canal duas raízes",
-    "especialidade": "Endodontia",
-    "valor": 1400.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_11",
-    "nome": "Canal unitário",
-    "especialidade": "Endodontia",
-    "valor": 1400.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_12",
-    "nome": "Capeamento pulpar ind+ rest",
-    "especialidade": "Dentística",
-    "valor": 500.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_13",
-    "nome": "Clareamento Caseiro",
-    "especialidade": "Dentística",
-    "valor": 550.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_14",
-    "nome": "Clareamento combinado",
-    "especialidade": "Dentística",
-    "valor": 1500.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_15",
-    "nome": "Clareamento interno",
-    "especialidade": "Dentística",
-    "valor": 540.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_16",
-    "nome": "Clareamento lazer",
-    "especialidade": "Dentística",
-    "valor": 1400.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_17",
-    "nome": "Colagem de dente",
-    "especialidade": "Emergência",
-    "valor": 300.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_18",
-    "nome": "Colagem prótese fixa",
-    "especialidade": "Prótese",
-    "valor": 300.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_19",
-    "nome": "Colagem+ajuste",
-    "especialidade": "Prótese",
-    "valor": 350.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_20",
-    "nome": "Condicionamento",
-    "especialidade": "Odontopediatria",
-    "valor": 200.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_21",
-    "nome": "CONSERTO",
-    "especialidade": "Ortodontia",
-    "valor": 200.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_22",
-    "nome": "Conserto de prótese",
-    "especialidade": "Prótese",
-    "valor": 250.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_23",
-    "nome": "Consulta",
-    "especialidade": "Diagnóstico",
-    "valor": 150.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_24",
-    "nome": "Consulta Medica",
-    "especialidade": "Cirurgia",
-    "valor": 200.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_25",
-    "nome": "Coroa",
-    "especialidade": "Dentística",
-    "valor": 700.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_26",
-    "nome": "Coroa com Resina Composta",
-    "especialidade": "Dentística",
-    "valor": 900.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_27",
-    "nome": "Coroa Emax unitária",
-    "especialidade": "Prótese",
-    "valor": 2200.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_28",
-    "nome": "Coroa metalocerâmica unida/ dente",
-    "especialidade": "Prótese",
-    "valor": 2000.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_29",
-    "nome": "Coroa sobre implante Ceramica",
-    "especialidade": "Prótese",
-    "valor": 1300.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_30",
-    "nome": "Coroa zirconia",
-    "especialidade": "Prótese",
-    "valor": 1500.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_31",
-    "nome": "Curativo",
-    "especialidade": "Emergência",
-    "valor": 150.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_32",
-    "nome": "Desensibilizante",
-    "especialidade": "Prevenção",
-    "valor": 200.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_33",
-    "nome": "Drenagem de abcesso",
-    "especialidade": "Cirurgia",
-    "valor": 400.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_34",
-    "nome": "Enxerto",
-    "especialidade": "Cirurgia",
-    "valor": 500.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_35",
-    "nome": "Espícula óssea",
-    "especialidade": "Cirurgia",
-    "valor": 250.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_36",
-    "nome": "Exodontia simples",
-    "especialidade": "Cirurgia",
-    "valor": 300.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_37",
-    "nome": "Exodontia siso",
-    "especialidade": "Cirurgia",
-    "valor": 450.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_38",
-    "nome": "Exodontia siso incluso impactado",
-    "especialidade": "Cirurgia",
-    "valor": 1100.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_39",
-    "nome": "Facetas",
-    "especialidade": "Dentística",
-    "valor": 500.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_40",
-    "nome": "Fechamento de diastema",
-    "especialidade": "Dentística",
-    "valor": 300.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_41",
-    "nome": "Frenectomia",
-    "especialidade": "Cirurgia",
-    "valor": 500.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_42",
-    "nome": "Gengivoplastia",
-    "especialidade": "Cirurgia",
-    "valor": 400.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_43",
-    "nome": "Implante ( parte cirúrgica )",
-    "especialidade": "Cirurgia",
-    "valor": 2000.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_44",
-    "nome": "Implante + coroa de porcelana",
-    "especialidade": "Cirurgia",
-    "valor": 3400.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_45",
-    "nome": "Implante + coroa de resina",
-    "especialidade": "Cirurgia",
-    "valor": 2800.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_46",
-    "nome": "Laser Terapia",
-    "especialidade": "Prevenção",
-    "valor": 330.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_47",
-    "nome": "Lente de contato ( Porcelana )",
-    "especialidade": "Dentística",
-    "valor": 2000.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_48",
-    "nome": "Lente de contato ( Resina)",
-    "especialidade": "Dentística",
-    "valor": 500.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_49",
-    "nome": "Lente de contato com Artglass",
-    "especialidade": "Cirurgia",
-    "valor": 700.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_50",
-    "nome": "Levantamento de seio maxilar",
-    "especialidade": "Cirurgia",
-    "valor": 4000.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_51",
-    "nome": "Limpeza de protocolo dentário",
-    "especialidade": "Prevenção",
-    "valor": 600.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_52",
-    "nome": "MANTENEDOR DE ESPAÇO",
-    "especialidade": "Ortodontia",
-    "valor": 900.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_53",
-    "nome": "Manutenção",
-    "especialidade": "Ortodontia",
-    "valor": 90.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_54",
-    "nome": "Manutenção de facetas",
-    "especialidade": "Dentística",
-    "valor": 1300.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_55",
-    "nome": "Montagem de aparelho",
-    "especialidade": "Ortodontia",
-    "valor": 450.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_56",
-    "nome": "Periapical rx",
-    "especialidade": "Radiologia",
-    "valor": 70.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_57",
-    "nome": "Pino+Coroa+Resina composta",
-    "especialidade": "Prótese",
-    "valor": 1100.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_58",
-    "nome": "Placa de bruxismo",
-    "especialidade": "Prótese",
-    "valor": 600.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_59",
-    "nome": "Placa de bruxismo acrilica",
-    "especialidade": "Prótese",
-    "valor": 1200.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_60",
-    "nome": "Placa Jig",
-    "especialidade": "Prótese",
-    "valor": 700.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_61",
-    "nome": "Plano ortodôntico",
-    "especialidade": "Ortodontia",
-    "valor": 150.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_62",
-    "nome": "PPR IMEDIATA",
-    "especialidade": "Prótese",
-    "valor": 1300.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_63",
-    "nome": "Preservação alveolar",
-    "especialidade": "Cirurgia",
-    "valor": 3000.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_64",
-    "nome": "Preservação alveolar com genox +prf exodontia",
-    "especialidade": "Cirurgia",
-    "valor": 3500.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_65",
-    "nome": "PRF",
-    "especialidade": "Cirurgia",
-    "valor": 700.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_66",
-    "nome": "Profilaxia Completa",
-    "especialidade": "Prevenção",
-    "valor": 350.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_67",
-    "nome": "Profilaxia infantil",
-    "especialidade": "Prevenção",
-    "valor": 250.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_68",
-    "nome": "Protése adesiva",
-    "especialidade": "Prótese",
-    "valor": 1300.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_69",
-    "nome": "Protese Fixa com 3 elementos ( Metaloceramica)",
-    "especialidade": "Prótese",
-    "valor": 4500.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_70",
-    "nome": "protese parcial flexite",
-    "especialidade": "Prótese",
-    "valor": 2800.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_71",
-    "nome": "protese parcial removível metal",
-    "especialidade": "Prótese",
-    "valor": 2500.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_72",
-    "nome": "Protese protocolo",
-    "especialidade": "Prótese",
-    "valor": 8000.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_73",
-    "nome": "Protocolo Implantes",
-    "especialidade": "Cirurgia",
-    "valor": 15000.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_74",
-    "nome": "Provisorio",
-    "especialidade": "Dentística",
-    "valor": 300.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_75",
-    "nome": "Provisório de laboratório",
-    "especialidade": "Prótese",
-    "valor": 500.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_76",
-    "nome": "PT caracterizada alemã",
-    "especialidade": "Prótese",
-    "valor": 2500.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_77",
-    "nome": "PT Imediata",
-    "especialidade": "Prótese",
-    "valor": 1300.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_78",
-    "nome": "Pt inferior",
-    "especialidade": "Prótese",
-    "valor": 2000.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_79",
-    "nome": "PT nacional",
-    "especialidade": "Prótese",
-    "valor": 1600.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_80",
-    "nome": "raspagem sub gengival",
-    "especialidade": "Periodontia",
-    "valor": 1100.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_81",
-    "nome": "Receita",
-    "especialidade": "Diagnóstico",
-    "valor": 150.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_82",
-    "nome": "Reembasamento",
-    "especialidade": "Prótese",
-    "valor": 600.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_83",
-    "nome": "Regeneração óssea guiada (enxerto e membrana)",
-    "especialidade": "Cirurgia",
-    "valor": 3000.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_84",
-    "nome": "Remoção aparelho + limpeza",
-    "especialidade": "Ortodontia",
-    "valor": 400.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_85",
-    "nome": "remoção capuz pericoronario",
-    "especialidade": "Cirurgia",
-    "valor": 260.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_86",
-    "nome": "Restauração",
-    "especialidade": "Dentística",
-    "valor": 220.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_87",
-    "nome": "Restauração com proteção pulpar",
-    "especialidade": "Dentística",
-    "valor": 320.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_88",
-    "nome": "Restauração Criança",
-    "especialidade": "Odontopediatria",
-    "valor": 220.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_89",
-    "nome": "Restauração de estetica",
-    "especialidade": "Dentística",
-    "valor": 300.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_90",
-    "nome": "restauração temporaria",
-    "especialidade": "Cirurgia",
-    "valor": 150.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_91",
-    "nome": "Retratamento de canal",
-    "especialidade": "Endodontia",
-    "valor": 2200.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_92",
-    "nome": "Sedação Consciente",
-    "especialidade": "Cirurgia",
-    "valor": 1000.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_93",
-    "nome": "selante  por dente",
-    "especialidade": "Odontopediatria",
-    "valor": 200.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_94",
-    "nome": "Ulectomia",
-    "especialidade": "Cirurgia",
-    "valor": 230.0,
-    "maxDescontoPct": 15.0
-  },
-  {
-    "id": "srv_95",
-    "nome": "Urgencia ( Canal)",
-    "especialidade": "Endodontia",
-    "valor": 500.0,
-    "maxDescontoPct": 15.0
-  }
-];
+      { id: "srv_1", nome: "Avaliação Odontológica Completa", especialidade: "Diagnóstico", valor: 180.0, maxDescontoPct: 15.0 },
+      { id: "srv_2", nome: "Ajuste de oclusão", especialidade: "Dentística", valor: 150.0, maxDescontoPct: 15.0 },
+      { id: "srv_3", nome: "Aparelho Móvel Contenção", especialidade: "Ortodontia", valor: 1300.0, maxDescontoPct: 15.0 },
+      { id: "srv_4", nome: "Aparelho móvel expansor", especialidade: "Ortodontia", valor: 1700.0, maxDescontoPct: 15.0 },
+      { id: "srv_5", nome: "Bichectomia", especialidade: "Cirurgia", valor: 1300.0, maxDescontoPct: 15.0 },
+      { id: "srv_7", nome: "Canal + Pino + Coroa", especialidade: "Endodontia", valor: 2200.0, maxDescontoPct: 15.0 },
+      { id: "srv_11", nome: "Canal unitário", especialidade: "Endodontia", valor: 1400.0, maxDescontoPct: 15.0 },
+      { id: "srv_14", nome: "Clareamento combinado", especialidade: "Dentística", valor: 1500.0, maxDescontoPct: 15.0 },
+      { id: "srv_27", nome: "Coroa Emax unitária", especialidade: "Prótese", valor: 2200.0, maxDescontoPct: 15.0 },
+      { id: "srv_30", nome: "Coroa zirconia", especialidade: "Prótese", valor: 1500.0, maxDescontoPct: 15.0 },
+      { id: "srv_37", nome: "Exodontia siso", especialidade: "Cirurgia", valor: 450.0, maxDescontoPct: 15.0 },
+      { id: "srv_43", nome: "Implante ( parte cirúrgica )", especialidade: "Cirurgia", valor: 2000.0, maxDescontoPct: 15.0 },
+      { id: "srv_44", nome: "Implante + coroa de porcelana", especialidade: "Cirurgia", valor: 3400.0, maxDescontoPct: 15.0 },
+      { id: "srv_47", nome: "Lente de contato ( Porcelana )", especialidade: "Dentística", valor: 2000.0, maxDescontoPct: 15.0 },
+      { id: "srv_58", nome: "Placa de bruxismo", especialidade: "Prótese", valor: 600.0, maxDescontoPct: 15.0 },
+      { id: "srv_66", nome: "Profilaxia Completa", especialidade: "Prevenção", valor: 350.0, maxDescontoPct: 15.0 },
+      { id: "srv_72", nome: "Protese protocolo", especialidade: "Prótese", valor: 8000.0, maxDescontoPct: 15.0 },
+      { id: "srv_86", nome: "Restauração", especialidade: "Dentística", valor: 220.0, maxDescontoPct: 15.0 }
+    ];
 
     const DEFAULT_PARAMS = {
       irPct: 17.0,
@@ -728,21 +92,12 @@
             { id: "capim_9", label: "Crédito 9x", parcelas: 9, tipo: "credito", taxaPct: 9.10 },
             { id: "capim_10", label: "Crédito 10x", parcelas: 10, tipo: "credito", taxaPct: 8.75 },
             { id: "capim_11", label: "Crédito 11x", parcelas: 11, tipo: "credito", taxaPct: 9.27 },
-            { id: "capim_12", label: "Crédito 12x", parcelas: 12, tipo: "credito", taxaPct: 9.79 },
-            { id: "capim_13", label: "Crédito 13x", parcelas: 13, tipo: "credito", taxaPct: 12.63 },
-            { id: "capim_14", label: "Crédito 14x", parcelas: 14, tipo: "credito", taxaPct: 13.61 },
-            { id: "capim_15", label: "Crédito 15x", parcelas: 15, tipo: "credito", taxaPct: 14.59 },
-            { id: "capim_16", label: "Crédito 16x", parcelas: 16, tipo: "credito", taxaPct: 15.18 },
-            { id: "capim_17", label: "Crédito 17x", parcelas: 17, tipo: "credito", taxaPct: 15.57 },
-            { id: "capim_18", label: "Crédito 18x", parcelas: 18, tipo: "credito", taxaPct: 16.16 },
-            { id: "capim_19", label: "Crédito 19x", parcelas: 19, tipo: "credito", taxaPct: 16.85 },
-            { id: "capim_20", label: "Crédito 20x", parcelas: 20, tipo: "credito", taxaPct: 17.53 },
-            { id: "capim_21", label: "Crédito 21x", parcelas: 21, tipo: "credito", taxaPct: 18.02 }
+            { id: "capim_12", label: "Crédito 12x", parcelas: 12, tipo: "credito", taxaPct: 9.79 }
           ]
         },
         mercadopago: {
           nome: "Mercado Pago",
-          descricao: "Parcelado cliente: 2,99% pago pela clínica (2x a 18x) + juros do cliente",
+          descricao: "Parcelado cliente: 2,99% pago pela clínica + juros do cliente",
           parcelaReferencia: 12,
           taxaMaximaReferenciaPct: 18.02,
           travaDescontoInicioParcelas: null,
@@ -753,14 +108,7 @@
             { id: "mp_1", label: "Crédito À vista (1x)", parcelas: 1, tipo: "credito", taxaPct: 3.29, taxaClientePct: 0.0 },
             { id: "mp_2", label: "Parcelado Cliente 2x", parcelas: 2, tipo: "credito", taxaPct: 2.99, taxaClientePct: 9.64 },
             { id: "mp_3", label: "Parcelado Cliente 3x", parcelas: 3, tipo: "credito", taxaPct: 2.99, taxaClientePct: 11.23 },
-            { id: "mp_4", label: "Parcelado Cliente 4x", parcelas: 4, tipo: "credito", taxaPct: 2.99, taxaClientePct: 11.36 },
-            { id: "mp_5", label: "Parcelado Cliente 5x", parcelas: 5, tipo: "credito", taxaPct: 2.99, taxaClientePct: 14.31 },
             { id: "mp_6", label: "Parcelado Cliente 6x", parcelas: 6, tipo: "credito", taxaPct: 2.99, taxaClientePct: 14.32 },
-            { id: "mp_7", label: "Parcelado Cliente 7x", parcelas: 7, tipo: "credito", taxaPct: 2.99, taxaClientePct: 16.72 },
-            { id: "mp_8", label: "Parcelado Cliente 8x", parcelas: 8, tipo: "credito", taxaPct: 2.99, taxaClientePct: 16.73 },
-            { id: "mp_9", label: "Parcelado Cliente 9x", parcelas: 9, tipo: "credito", taxaPct: 2.99, taxaClientePct: 19.69 },
-            { id: "mp_10", label: "Parcelado Cliente 10x", parcelas: 10, tipo: "credito", taxaPct: 2.99, taxaClientePct: 20.65 },
-            { id: "mp_11", label: "Parcelado Cliente 11x", parcelas: 11, tipo: "credito", taxaPct: 2.99, taxaClientePct: 22.20 },
             { id: "mp_12", label: "Parcelado Cliente 12x", parcelas: 12, tipo: "credito", taxaPct: 2.99, taxaClientePct: 23.60 }
           ]
         },
@@ -775,23 +123,19 @@
             { id: "cielo_pix", label: "PIX", parcelas: 1, tipo: "avista_pix", taxaPct: 0.0 },
             { id: "cielo_debito", label: "Débito", parcelas: 1, tipo: "debito", taxaPct: 0.99 },
             { id: "cielo_1", label: "Crédito à vista (1x)", parcelas: 1, tipo: "credito", taxaPct: 2.99 },
-            { id: "cielo_2", label: "Crédito Parc. Loja 2x", parcelas: 2, tipo: "credito", taxaPct: 3.99 },
             { id: "cielo_3", label: "Crédito Parc. Loja 3x", parcelas: 3, tipo: "credito", taxaPct: 4.99 },
-            { id: "cielo_4", label: "Crédito Parc. Loja 4x", parcelas: 4, tipo: "credito", taxaPct: 6.59 },
-            { id: "cielo_5", label: "Crédito Parc. Loja 5x", parcelas: 5, tipo: "credito", taxaPct: 7.09 },
             { id: "cielo_6", label: "Crédito Parc. Loja 6x", parcelas: 6, tipo: "credito", taxaPct: 7.69 },
-            { id: "cielo_7", label: "Crédito Parc. Loja 7x", parcelas: 7, tipo: "credito", taxaPct: 7.89 },
-            { id: "cielo_8", label: "Crédito Parc. Loja 8x", parcelas: 8, tipo: "credito", taxaPct: 8.59 },
-            { id: "cielo_9", label: "Crédito Parc. Loja 9x", parcelas: 9, tipo: "credito", taxaPct: 9.29 },
-            { id: "cielo_10", label: "Crédito Parc. Loja 10x", parcelas: 10, tipo: "credito", taxaPct: 9.99 },
-            { id: "cielo_11", label: "Crédito Parc. Loja 11x", parcelas: 11, tipo: "credito", taxaPct: 11.79 }
+            { id: "cielo_10", label: "Crédito Parc. Loja 10x", parcelas: 10, tipo: "credito", taxaPct: 9.99 }
           ]
         }
       }
     };
 
+    // Formatadores numéricos e de datas no padrão brasileiro
     const fmtBRL = (v) =>
-      new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number.isFinite(v) ? v : 0);
+      new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(
+        Number.isFinite(v) ? v : 0
+      );
 
     const fmtPct = (v) =>
       `${(Number.isFinite(v) ? v : 0).toFixed(2).replace(".", ",")}%`;
@@ -800,10 +144,9 @@
 
     const fmtDataBR = (iso) => {
       if (!iso) return "—";
-      const s = String(iso).trim();
-      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      const m = String(iso).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
       if (m) return `${m[3]}-${m[2]}-${m[1]}`;
-      return s;
+      return String(iso);
     };
 
     const fmtMesBR = (ym) => {
@@ -813,10 +156,11 @@
       return ym;
     };
 
-    function calcularFinanceiroClinica(valorBruto, taxaMaqPct, irPct, repassePct) {
+    // Cálculo financeiro líquido da clínica considerando maquininha, IR (opcional com NF) e repasse
+    function calcularFinanceiroClinica(valorBruto, taxaMaqPct, irPct, repassePct, comNF = true) {
       const bruto = Math.max(0, Number(valorBruto) || 0);
       const tMaq = Math.max(0, Number(taxaMaqPct) || 0);
-      const tIr = Math.max(0, Number(irPct) || 0);
+      const tIr = comNF ? Math.max(0, Number(irPct) || 0) : 0;
       const tRepasse = Math.max(0, Number(repassePct) || 0);
 
       const valorTaxaMaq = bruto * (tMaq / 100);
@@ -827,6 +171,7 @@
       const margemClinicaPct = bruto > 0 ? (sobraClinica / bruto) * 100 : 0;
 
       return {
+        comNF: Boolean(comNF),
         bruto,
         taxaMaqPct: tMaq,
         valorTaxaMaq,
@@ -840,6 +185,7 @@
       };
     }
 
+    // Cálculo do limite de desconto agregado dos procedimentos selecionados
     function calcularLimiteItens(itens, catalogoServicos) {
       let totalTabela = 0;
       let totalPermitidoAposProcedimento = 0;
@@ -851,11 +197,12 @@
         totalTabela += subtotal;
 
         const srv = catalogoServicos.find(
-          (s) => s.id === it.servicoId || s.nome.toLowerCase() === (it.descricao || "").trim().toLowerCase()
+          (s) =>
+            s.id === it.servicoId ||
+            s.nome.toLowerCase() === (it.descricao || "").trim().toLowerCase()
         );
         const limiteSrvPct = srv ? Math.max(0, Math.min(100, Number(srv.maxDescontoPct) || 0)) : 100;
-        const minimoItem = subtotal * (1 - limiteSrvPct / 100);
-        totalPermitidoAposProcedimento += minimoItem;
+        totalPermitidoAposProcedimento += subtotal * (1 - limiteSrvPct / 100);
       });
 
       const descontoMaxProcedimentosValor = Math.max(0, totalTabela - totalPermitidoAposProcedimento);
@@ -870,6 +217,7 @@
       };
     }
 
+    // Cálculo de desconto máximo e preço mínimo por modalidade de pagamento
     function calcularModalidade(valorTabela, limiteProcedimentosPct, modalidade, opConfig, params) {
       const taxa = Math.max(0, Math.min(99.9, Number(modalidade.taxaPct) || 0));
       const taxaCliente = Math.max(0, Number(modalidade.taxaClientePct) || 0);
@@ -899,16 +247,6 @@
       const valorParcelaMin =
         modalidade.parcelas > 0 ? totalComJurosCliente / modalidade.parcelas : totalComJurosCliente;
 
-      let statusTexto = `Até ${fmtPct(descontoMaxPct)} (${fmtBRL(descontoMaxValor)})`;
-      let statusTipo = "ok";
-      if (travadoPorParcela) {
-        statusTexto = `Sem desconto (${opConfig.travaDescontoInicioParcelas}x+)`;
-        statusTipo = "lock";
-      } else if (descontoMaxPct <= 0.001) {
-        statusTexto = "Sem desconto";
-        statusTipo = "lock";
-      }
-
       return {
         descontoMaxPct,
         descontoMaxValor,
@@ -916,12 +254,11 @@
         totalComJurosCliente,
         taxaCliente,
         valorParcelaMin,
-        travadoPorParcela,
-        statusTexto,
-        statusTipo
+        travadoPorParcela
       };
     }
 
+    // Avaliação do valor final proposto em relação à tabela e ao mínimo permitido
     function calcularNegociacaoReal(valorTabela, valorCobrado, calcMin, modalidade) {
       const taxaCliente = Math.max(0, Number(modalidade.taxaClientePct) || 0);
       const descontoConcedidoValor = valorTabela - valorCobrado;
@@ -951,15 +288,14 @@
           const saved = localStorage.getItem(PARAMS_KEY);
           if (saved) {
             const parsed = JSON.parse(saved);
-            return {
-              ...DEFAULT_PARAMS,
-              ...parsed,
-              operadoras: {
-                capim: { ...DEFAULT_PARAMS.operadoras.capim, ...(parsed.operadoras?.capim || {}) },
-                mercadopago: { ...DEFAULT_PARAMS.operadoras.mercadopago, ...(parsed.operadoras?.mercadopago || {}) },
-                cielo: { ...DEFAULT_PARAMS.operadoras.cielo, ...(parsed.operadoras?.cielo || {}) }
-              }
-            };
+            const opsMerged = { ...DEFAULT_PARAMS.operadoras };
+            if (parsed.operadoras && typeof parsed.operadoras === "object") {
+              Object.keys(parsed.operadoras).forEach((key) => {
+                const defOp = DEFAULT_PARAMS.operadoras[key];
+                opsMerged[key] = defOp ? { ...defOp, ...parsed.operadoras[key] } : parsed.operadoras[key];
+              });
+            }
+            return { ...DEFAULT_PARAMS, ...parsed, operadoras: opsMerged };
           }
         } catch (_) {}
         return DEFAULT_PARAMS;
@@ -979,7 +315,10 @@
       const [orcamentos, setOrcamentos] = useState(() => {
         try {
           const saved = localStorage.getItem(ORCAMENTOS_KEY);
-          if (saved) return JSON.parse(saved);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) return parsed;
+          }
         } catch (_) {}
         return [];
       });
@@ -996,20 +335,38 @@
         try { localStorage.setItem(ORCAMENTOS_KEY, JSON.stringify(orcamentos)); } catch (_) {}
       }, [orcamentos]);
 
+      // Navegação e estados de operadoras
       const [aba, setAba] = useState("balcao");
       const [operadoraId, setOperadoraId] = useState("capim");
       const [modalidadeId, setModalidadeId] = useState("capim_3");
       const [opEditId, setOpEditId] = useState("mercadopago");
 
+      // Cadastro de nova maquininha
+      const [novaMaqNome, setNovaMaqNome] = useState("");
+      const [novaMaqParcelaRef, setNovaMaqParcelaRef] = useState("12");
+      const [novaMaqTaxaRef, setNovaMaqTaxaRef] = useState("18.02");
+      const [novaMaqTravaParcelas, setNovaMaqTravaParcelas] = useState("");
+      const [novaMaqTaxaDinheiro, setNovaMaqTaxaDinheiro] = useState("0");
+      const [novaMaqTaxaPix, setNovaMaqTaxaPix] = useState("0");
+      const [novaMaqTaxaDebito, setNovaMaqTaxaDebito] = useState("1.39");
+      const [novaMaqTaxa1x, setNovaMaqTaxa1x] = useState("2.99");
+      const [novaMaqMaxParcelas, setNovaMaqMaxParcelas] = useState("12");
+      const [novaMaqTaxaParcPadrao, setNovaMaqTaxaParcPadrao] = useState("5.99");
+
+      // Estados de criação e edição de orçamento
+      const [editandoOrcamentoId, setEditandoOrcamentoId] = useState(null);
       const [paciente, setPaciente] = useState("");
       const [telefone, setTelefone] = useState("");
       const [profissional, setProfissional] = useState("Neto");
+      const [consultor, setConsultor] = useState("Julia");
       const [origem, setOrigem] = useState("Indicação");
       const [dataOrcamento, setDataOrcamento] = useState(hojeISO());
       const [ligarDia, setLigarDia] = useState("");
-      const [statusOrcamento, setStatusOrcamento] = useState("Pendente");
+      const [statusOrcamento, setStatusOrcamento] = useState("Em negociação");
+      const [comNF, setComNF] = useState(true);
       const [valorAceitoParcial, setValorAceitoParcial] = useState("");
       const [feedback, setFeedback] = useState("");
+      const [mensagemAlerta, setMensagemAlerta] = useState("");
 
       const primeiroSrv = servicos[0] || { id: "", nome: "", valor: 0, maxDescontoPct: 15 };
       const [itens, setItens] = useState([
@@ -1028,35 +385,45 @@
       const [valorNegociadoFinal, setValorNegociadoFinal] = useState(primeiroSrv.valor);
       const [avisoSalvo, setAvisoSalvo] = useState("");
 
+      // Catálogo de serviços
       const [novoSrvNome, setNovoSrvNome] = useState("");
       const [novoSrvEsp, setNovoSrvEsp] = useState("");
       const [novoSrvValor, setNovoSrvValor] = useState("");
       const [novoSrvDesc, setNovoSrvDesc] = useState("15");
       const [buscaServico, setBuscaServico] = useState("");
 
+      // Filtros do Relatório
       const [filtroMes, setFiltroMes] = useState("todos");
       const [filtroStatus, setFiltroStatus] = useState("todos");
       const [filtroProf, setFiltroProf] = useState("todos");
+      const [filtroConsultor, setFiltroConsultor] = useState("todos");
       const [buscaPaciente, setBuscaPaciente] = useState("");
 
+      // Simulador e filtros do Financeiro
       const [simFinValor, setSimFinValor] = useState(1500);
       const [simFinOpId, setSimFinOpId] = useState("capim");
       const [simFinModId, setSimFinModId] = useState("capim_3");
+      const [simFinComNF, setSimFinComNF] = useState(true);
       const [filtroFinMes, setFiltroFinMes] = useState("todos");
       const [filtroFinStatus, setFiltroFinStatus] = useState("todos");
       const [filtroFinProf, setFiltroFinProf] = useState("todos");
 
-      const resumoItens = useMemo(
-        () => calcularLimiteItens(itens, servicos),
-        [itens, servicos]
-      );
+      const mostrarAviso = (texto) => {
+        setMensagemAlerta(texto);
+        setTimeout(() => setMensagemAlerta(""), 4000);
+      };
 
-      const valorTabela = usarValorManual ? Math.max(0, Number(valorTabelaManual) || 0) : resumoItens.totalTabela;
+      const resumoItens = useMemo(() => calcularLimiteItens(itens, servicos), [itens, servicos]);
+
+      const valorTabela = usarValorManual
+        ? Math.max(0, Number(valorTabelaManual) || 0)
+        : resumoItens.totalTabela;
+
       const limiteProcedimentosPct = usarValorManual
         ? Math.max(0, Math.min(100, Number(limiteManualPct) || 0))
         : resumoItens.descontoMaxProcedimentosPct;
 
-      const opAtual = params.operadoras[operadoraId] || params.operadoras.capim;
+      const opAtual = params.operadoras[operadoraId] || Object.values(params.operadoras)[0];
       const modalidadesPermitidas = useMemo(
         () =>
           opAtual.modalidades.filter(
@@ -1202,41 +569,139 @@
         );
       }, [servicos, buscaServico]);
 
+      const limparFormularioOrcamento = () => {
+        setEditandoOrcamentoId(null);
+        setPaciente("");
+        setTelefone("");
+        setConsultor("Julia");
+        setLigarDia("");
+        setFeedback("");
+        setValorAceitoParcial("");
+        setStatusOrcamento("Em negociação");
+        setUsarValorManual(false);
+        const srvInicial = servicos[0] || { id: "", nome: "", valor: 0 };
+        setItens([
+          {
+            id: Date.now(),
+            servicoId: srvInicial.id,
+            descricao: srvInicial.nome,
+            qtd: 1,
+            valorUnit: srvInicial.valor
+          }
+        ]);
+        setValorNegociadoFinal(srvInicial.valor);
+      };
+
+      const iniciarEdicaoOrcamento = (registro) => {
+        setEditandoOrcamentoId(registro.id);
+        setPaciente(registro.paciente || "");
+        setTelefone(registro.telefone || "");
+        setProfissional(registro.profissional || "Neto");
+        setConsultor(
+          CONSULTORES_OPCOES.includes(registro.consultor) ? registro.consultor : "Julia"
+        );
+        setOrigem(registro.origem || "Indicação");
+        setDataOrcamento(registro.data || hojeISO());
+        setLigarDia(registro.ligarDia || "");
+        setStatusOrcamento(registro.status || "Em negociação");
+        setComNF(registro.comNF !== false);
+        setValorAceitoParcial(
+          registro.status === "Parcial" ? String(registro.valorAceito ?? "") : ""
+        );
+        setFeedback(registro.feedback || "");
+
+        const itensCarregados =
+          Array.isArray(registro.itens) && registro.itens.length > 0
+            ? registro.itens.map((it, idx) => ({ ...it, id: it.id || idx + 1 }))
+            : [
+                {
+                  id: 1,
+                  servicoId: primeiroSrv.id,
+                  descricao: primeiroSrv.nome,
+                  qtd: 1,
+                  valorUnit: registro.valorTabela || primeiroSrv.valor
+                }
+              ];
+        setItens(itensCarregados);
+
+        const somaItens = calcularLimiteItens(itensCarregados, servicos).totalTabela;
+        const tabVal = Number(registro.valorTabela) || 0;
+        if (Math.abs(somaItens - tabVal) > 0.01) {
+          setUsarValorManual(true);
+          setValorTabelaManual(tabVal);
+          setLimiteManualPct(
+            Number.isFinite(Number(registro.descontoMaxPermitidoPct))
+              ? Number(registro.descontoMaxPermitidoPct)
+              : 15
+          );
+        } else {
+          setUsarValorManual(false);
+        }
+
+        const opKeyEncontrada =
+          registro.operadoraId && params.operadoras[registro.operadoraId]
+            ? registro.operadoraId
+            : Object.keys(params.operadoras).find(
+                (k) =>
+                  params.operadoras[k].nome.toLowerCase() ===
+                  (registro.operadora || "").toLowerCase()
+              ) || Object.keys(params.operadoras)[0];
+        setOperadoraId(opKeyEncontrada);
+
+        const opObj = params.operadoras[opKeyEncontrada];
+        const modEncontrada = opObj?.modalidades?.find(
+          (m) =>
+            m.id === registro.modalidadeId ||
+            m.label.toLowerCase() === (registro.modalidade || "").toLowerCase()
+        );
+        if (modEncontrada) {
+          setModalidadeId(modEncontrada.id);
+        }
+
+        setValorNegociadoFinal(
+          Number.isFinite(Number(registro.valorNegociado))
+            ? Number(registro.valorNegociado)
+            : tabVal
+        );
+        setAba("balcao");
+      };
+
       const salvarOrcamento = () => {
         if (!paciente.trim()) {
-          alert("Informe o nome do paciente antes de salvar o orçamento.");
+          mostrarAviso("Informe o nome do paciente antes de salvar o orçamento.");
           return;
         }
         const cobrado = Number(valorNegociadoFinal) || valorTabela;
         let valorAceito = 0;
         let valorRejeitado = 0;
 
-        if (statusOrcamento === "Aceito") {
+        if (statusOrcamento === "Fechado" || statusOrcamento === "Aceito") {
           valorAceito = cobrado;
-        } else if (statusOrcamento === "Rejeitado") {
+        } else if (statusOrcamento === "Reprovado" || statusOrcamento === "Rejeitado") {
           valorRejeitado = cobrado;
         } else if (statusOrcamento === "Parcial") {
           valorAceito = Math.max(0, Number(valorAceitoParcial) || 0);
           valorRejeitado = Math.max(0, cobrado - valorAceito);
         }
 
-        const novoRegistro = {
-          id: Date.now(),
+        const dadosOrcamento = {
           data: dataOrcamento || hojeISO(),
           paciente: paciente.trim(),
           telefone: telefone.trim(),
           profissional,
+          consultor,
           origem,
           itens: itens.map((it) => ({ ...it })),
           valorTabela,
           valorNegociado: cobrado,
           descontoMaxPermitidoPct: simulacaoBalcao.descontoMaxPct,
           operadora: opAtual.nome,
-          operadoraId: operadoraId,
+          operadoraId,
           modalidade: modalidadeAtual.label,
           modalidadeId: modalidadeAtual.id,
           taxaMaqPct: Number(modalidadeAtual.taxaPct) || 0,
           parcelas: modalidadeAtual.parcelas,
+          comNF: Boolean(comNF),
           status: statusOrcamento,
           valorAceito,
           valorRejeitado,
@@ -1244,8 +709,24 @@
           feedback: feedback.trim()
         };
 
-        setOrcamentos((prev) => [novoRegistro, ...prev]);
-        setAvisoSalvo(`Orçamento de ${novoRegistro.paciente} salvo no relatório!`);
+        if (editandoOrcamentoId != null) {
+          setOrcamentos((prev) =>
+            prev.map((o) => (o.id === editandoOrcamentoId ? { ...o, ...dadosOrcamento } : o))
+          );
+          setAvisoSalvo(
+            `Orçamento de ${dadosOrcamento.paciente} (Consultor: ${dadosOrcamento.consultor}) atualizado!`
+          );
+          setEditandoOrcamentoId(null);
+        } else {
+          const novoRegistro = {
+            id: Date.now(),
+            ...dadosOrcamento
+          };
+          setOrcamentos((prev) => [novoRegistro, ...prev]);
+          setAvisoSalvo(
+            `Orçamento de ${novoRegistro.paciente} (Consultor: ${novoRegistro.consultor}) salvo no relatório!`
+          );
+        }
         setTimeout(() => setAvisoSalvo(""), 4000);
       };
 
@@ -1255,13 +736,17 @@
             if (o.id !== id) return o;
             let aceito = o.valorAceito;
             let rejeitado = o.valorRejeitado;
-            if (novoStatus === "Aceito") {
+            if (novoStatus === "Fechado" || novoStatus === "Aceito") {
               aceito = o.valorNegociado;
               rejeitado = 0;
-            } else if (novoStatus === "Rejeitado") {
+            } else if (novoStatus === "Reprovado" || novoStatus === "Rejeitado") {
               aceito = 0;
               rejeitado = o.valorNegociado;
-            } else if (novoStatus === "Pendente") {
+            } else if (
+              novoStatus === "Em negociação" ||
+              novoStatus === "Pendente" ||
+              novoStatus === "Cancelado"
+            ) {
               aceito = 0;
               rejeitado = 0;
             }
@@ -1270,8 +755,16 @@
         );
       };
 
+      const alternarNFOrcamento = (id, novoComNF) => {
+        setOrcamentos((prev) =>
+          prev.map((o) => (o.id === id ? { ...o, comNF: Boolean(novoComNF) } : o))
+        );
+      };
+
       const excluirRegistro = (id) => {
-        if (!confirm("Remover este orçamento do relatório?")) return;
+        if (editandoOrcamentoId === id) {
+          setEditandoOrcamentoId(null);
+        }
         setOrcamentos((prev) => prev.filter((o) => o.id !== id));
       };
 
@@ -1280,6 +773,7 @@
           if (filtroMes !== "todos" && !o.data.startsWith(filtroMes)) return false;
           if (filtroStatus !== "todos" && o.status !== filtroStatus) return false;
           if (filtroProf !== "todos" && o.profissional !== filtroProf) return false;
+          if (filtroConsultor !== "todos" && (o.consultor || "") !== filtroConsultor) return false;
           if (
             buscaPaciente.trim() &&
             !o.paciente.toLowerCase().includes(buscaPaciente.trim().toLowerCase())
@@ -1288,14 +782,23 @@
           }
           return true;
         });
-      }, [orcamentos, filtroMes, filtroStatus, filtroProf, buscaPaciente]);
+      }, [orcamentos, filtroMes, filtroStatus, filtroProf, filtroConsultor, buscaPaciente]);
 
       const resumoRelatorio = useMemo(() => {
-        const totalOrcado = orcamentosFiltrados.reduce((s, o) => s + (Number(o.valorNegociado) || 0), 0);
-        const totalAceito = orcamentosFiltrados.reduce((s, o) => s + (Number(o.valorAceito) || 0), 0);
-        const totalRejeitado = orcamentosFiltrados.reduce((s, o) => s + (Number(o.valorRejeitado) || 0), 0);
+        const totalOrcado = orcamentosFiltrados.reduce(
+          (s, o) => s + (Number(o.valorNegociado) || 0),
+          0
+        );
+        const totalAceito = orcamentosFiltrados.reduce(
+          (s, o) => s + (Number(o.valorAceito) || 0),
+          0
+        );
+        const totalRejeitado = orcamentosFiltrados.reduce(
+          (s, o) => s + (Number(o.valorRejeitado) || 0),
+          0
+        );
         const totalPendente = orcamentosFiltrados
-          .filter((o) => o.status === "Pendente")
+          .filter((o) => o.status === "Em negociação" || o.status === "Pendente")
           .reduce((s, o) => s + (Number(o.valorNegociado) || 0), 0);
         const conversaoPct = totalOrcado > 0 ? (totalAceito / totalOrcado) * 100 : 0;
 
@@ -1321,6 +824,7 @@
           "Paciente",
           "Telefone",
           "Profissional",
+          "Consultor",
           "Onde",
           "Valor Tabela",
           "Valor Negociado",
@@ -1336,15 +840,16 @@
           fmtDataBR(o.data),
           `"${(o.paciente || "").replace(/"/g, '""')}"`,
           `"${(o.telefone || "").replace(/"/g, '""')}"`,
-          `"${o.profissional}"`,
-          `"${o.origem}"`,
-          o.valorTabela.toFixed(2).replace(".", ","),
-          o.valorNegociado.toFixed(2).replace(".", ","),
-          o.valorAceito.toFixed(2).replace(".", ","),
-          o.valorRejeitado.toFixed(2).replace(".", ","),
-          `"${o.status}"`,
-          `"${o.operadora}"`,
-          `"${o.modalidade}"`,
+          `"${o.profissional || ""}"`,
+          `"${o.consultor || ""}"`,
+          `"${o.origem || ""}"`,
+          Number(o.valorTabela || 0).toFixed(2).replace(".", ","),
+          Number(o.valorNegociado || 0).toFixed(2).replace(".", ","),
+          Number(o.valorAceito || 0).toFixed(2).replace(".", ","),
+          Number(o.valorRejeitado || 0).toFixed(2).replace(".", ","),
+          `"${o.status || ""}"`,
+          `"${o.operadora || ""}"`,
+          `"${o.modalidade || ""}"`,
           o.ligarDia ? fmtDataBR(o.ligarDia) : "",
           `"${(o.feedback || "").replace(/"/g, '""')}"`
         ]);
@@ -1374,17 +879,109 @@
         }));
       };
 
+      const criarNovaMaquininha = (e) => {
+        e.preventDefault();
+        const nomeLimpo = novaMaqNome.trim();
+        if (!nomeLimpo) {
+          mostrarAviso("Informe o nome da nova maquininha / operadora.");
+          return;
+        }
+        const baseKey =
+          nomeLimpo
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-z0-9]+/g, "_")
+            .replace(/^_|_$/g, "") || "maquininha";
+
+        let opKey = baseKey;
+        let counter = 2;
+        while (params.operadoras[opKey]) {
+          opKey = `${baseKey}_${counter}`;
+          counter += 1;
+        }
+
+        const maxParc = Math.max(1, Math.min(36, parseInt(novaMaqMaxParcelas, 10) || 1));
+        const taxaParc = Math.max(0, Math.min(99.9, Number(novaMaqTaxaParcPadrao) || 0));
+        const travaNum =
+          novaMaqTravaParcelas !== "" ? Math.max(1, parseInt(novaMaqTravaParcelas, 10) || 0) : null;
+
+        const modalidades = [
+          {
+            id: `${opKey}_dinheiro`,
+            label: "Dinheiro",
+            parcelas: 1,
+            tipo: "avista_dinheiro",
+            taxaPct: Math.max(0, Math.min(99.9, Number(novaMaqTaxaDinheiro) || 0))
+          },
+          {
+            id: `${opKey}_pix`,
+            label: "PIX",
+            parcelas: 1,
+            tipo: "avista_pix",
+            taxaPct: Math.max(0, Math.min(99.9, Number(novaMaqTaxaPix) || 0))
+          },
+          {
+            id: `${opKey}_debito`,
+            label: "Débito",
+            parcelas: 1,
+            tipo: "debito",
+            taxaPct: Math.max(0, Math.min(99.9, Number(novaMaqTaxaDebito) || 0))
+          },
+          {
+            id: `${opKey}_1`,
+            label: "Crédito À vista (1x)",
+            parcelas: 1,
+            tipo: "credito",
+            taxaPct: Math.max(0, Math.min(99.9, Number(novaMaqTaxa1x) || 0))
+          }
+        ];
+
+        for (let p = 2; p <= maxParc; p += 1) {
+          modalidades.push({
+            id: `${opKey}_${p}`,
+            label: `Crédito ${p}x`,
+            parcelas: p,
+            tipo: "credito",
+            taxaPct: taxaParc
+          });
+        }
+
+        const novaOp = {
+          nome: nomeLimpo,
+          descricao: `Maquininha personalizada (${maxParc}x)`,
+          parcelaReferencia: Math.max(1, parseInt(novaMaqParcelaRef, 10) || maxParc),
+          taxaMaximaReferenciaPct: Math.max(0, Math.min(99.9, Number(novaMaqTaxaRef) || 0)),
+          travaDescontoInicioParcelas: travaNum,
+          modalidades
+        };
+
+        setParams((prev) => ({
+          ...prev,
+          operadoras: {
+            ...prev.operadoras,
+            [opKey]: novaOp
+          }
+        }));
+        setOpEditId(opKey);
+        setOperadoraId(opKey);
+        setModalidadeId(modalidades[0]?.id || "");
+        setSimFinOpId(opKey);
+        setSimFinModId(modalidades[0]?.id || "");
+        setNovaMaqNome("");
+      };
+
       const restaurarPadrao = () => {
-        if (!confirm("Restaurar os 94 procedimentos da Tabela.xlsx, taxas e parâmetros padrão?")) return;
         setParams(DEFAULT_PARAMS);
         setServicos(DEFAULT_SERVICOS);
         setOperadoraId("capim");
         setModalidadeId("capim_3");
         localStorage.removeItem(PARAMS_KEY);
         localStorage.removeItem(SERVICOS_KEY);
+        mostrarAviso("Parâmetros e catálogo de serviços restaurados para o padrão.");
       };
 
-      const simFinOp = params.operadoras[simFinOpId] || params.operadoras.capim;
+      const simFinOp = params.operadoras[simFinOpId] || Object.values(params.operadoras)[0];
       const simFinMod =
         simFinOp.modalidades.find((m) => m.id === simFinModId) || simFinOp.modalidades[0];
 
@@ -1402,9 +999,10 @@
             simFinValor,
             simFinMod ? simFinMod.taxaPct : 0,
             params.irPct,
-            params.repassePct
+            params.repassePct,
+            simFinComNF
           ),
-        [simFinValor, simFinMod, params.irPct, params.repassePct]
+        [simFinValor, simFinMod, params.irPct, params.repassePct, simFinComNF]
       );
 
       const obterTaxaMaqOrcamento = (o) => {
@@ -1417,7 +1015,9 @@
         );
         if (opEncontrada) {
           const modEncontrada = opEncontrada.modalidades.find(
-            (m) => m.id === o.modalidadeId || m.label.toLowerCase() === (o.modalidade || "").toLowerCase()
+            (m) =>
+              m.id === o.modalidadeId ||
+              m.label.toLowerCase() === (o.modalidade || "").toLowerCase()
           );
           if (modEncontrada) return Number(modEncontrada.taxaPct) || 0;
         }
@@ -1434,13 +1034,15 @@
           })
           .map((o) => {
             const taxaMaq = obterTaxaMaqOrcamento(o);
+            const optouNF = o.comNF !== false;
             const fin = calcularFinanceiroClinica(
               o.valorNegociado,
               taxaMaq,
               params.irPct,
-              params.repassePct
+              params.repassePct,
+              optouNF
             );
-            return { ...o, fin };
+            return { ...o, comNF: optouNF, fin };
           });
       }, [orcamentos, filtroFinMes, filtroFinStatus, filtroFinProf, params]);
 
@@ -1459,30 +1061,32 @@
         );
       }, [financeiroDetalhado]);
 
-      const opEdit = params.operadoras[opEditId] || params.operadoras.mercadopago;
+      const opEdit = params.operadoras[opEditId] || Object.values(params.operadoras)[0];
 
       return (
         <div className="min-h-screen bg-slate-50 text-slate-900 pb-14">
+          {/* Cabeçalho principal com navegação por abas */}
           <header className="bg-slate-900 text-white border-b border-slate-800 no-print">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
               <div>
                 <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-                  Clínica Odontológica • Atendimento & Orçamentos
+                  Clínica Odontológica • Atendimento &amp; Orçamentos
                 </div>
                 <h1 className="text-xl sm:text-2xl font-bold mt-0.5">
-                  Gerador de Orçamentos e Simulador de Descontos
+                  Orçamentos e Simulador de Descontos – Clínica
                 </h1>
               </div>
               <nav className="flex flex-wrap gap-2">
                 {[
                   { id: "balcao", label: "Orçamento & Simulador" },
-                  { id: "relatorio", label: `Relatório (${orcamentos.length})` },
+                  { id: "relatorio", label: "Relatório" },
                   { id: "financeiro", label: "Financeiro" },
-                  { id: "servicos", label: `Serviços (${servicos.length})` },
+                  { id: "servicos", label: "Serviços" },
                   { id: "parametros", label: "Taxas e Parâmetros" }
                 ].map((item) => (
                   <button
                     key={item.id}
+                    type="button"
                     onClick={() => setAba(item.id)}
                     className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
                       aba === item.id
@@ -1498,10 +1102,17 @@
           </header>
 
           <main className="max-w-7xl mx-auto px-4 sm:px-6 mt-6 space-y-6">
+            {mensagemAlerta && (
+              <div className="rounded-xl bg-amber-600 text-white px-4 py-3 text-sm font-semibold shadow no-print">
+                {mensagemAlerta}
+              </div>
+            )}
+
             {avisoSalvo && (
               <div className="rounded-xl bg-emerald-600 text-white px-4 py-3 text-sm font-semibold shadow no-print flex items-center justify-between">
                 <span>{avisoSalvo}</span>
                 <button
+                  type="button"
                   onClick={() => setAba("relatorio")}
                   className="underline text-xs font-bold ml-4"
                 >
@@ -1510,19 +1121,31 @@
               </div>
             )}
 
+            {/* ABA 1: ORÇAMENTO & SIMULADOR */}
             {aba === "balcao" && (
               <div className="space-y-6">
                 <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
                     <div>
                       <h2 className="text-lg font-bold text-slate-900">
-                        Gerador de Orçamento do Paciente
+                        {editandoOrcamentoId != null
+                          ? `Editando Orçamento #${editandoOrcamentoId}`
+                          : "Gerador de Orçamento do Paciente"}
                       </h2>
                       <p className="text-xs text-slate-500">
-                        Escolha os serviços da tabela para puxar o valor automaticamente e confira o desconto máximo permitido
+                        Escolha os serviços da tabela, selecione o Consultor responsável e confira o desconto máximo permitido
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2 no-print">
+                      {editandoOrcamentoId != null && (
+                        <button
+                          type="button"
+                          onClick={limparFormularioOrcamento}
+                          className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300"
+                        >
+                          Cancelar Edição
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => window.print()}
@@ -1535,12 +1158,15 @@
                         onClick={salvarOrcamento}
                         className="px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
                       >
-                        Salvar Orçamento no Relatório
+                        {editandoOrcamentoId != null
+                          ? "Salvar Alterações do Orçamento"
+                          : "Salvar Orçamento no Relatório"}
                       </button>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                  {/* Dados principais do paciente, profissional, consultor, origem e data */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
                     <div className="lg:col-span-2">
                       <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
                         Paciente *
@@ -1576,6 +1202,20 @@
                       >
                         {PROFISSIONAIS_PADRAO.map((p) => (
                           <option key={p} value={p}>{p}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Consultor *
+                      </label>
+                      <select
+                        value={consultor}
+                        onChange={(e) => setConsultor(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white"
+                      >
+                        {CONSULTORES_OPCOES.map((c) => (
+                          <option key={c} value={c}>{c}</option>
                         ))}
                       </select>
                     </div>
@@ -1621,6 +1261,7 @@
                     </div>
                   </div>
 
+                  {/* Itens do orçamento */}
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-bold uppercase tracking-wide text-slate-600">
@@ -1649,62 +1290,62 @@
 
                     {!usarValorManual ? (
                       <div className="space-y-2">
-                        {itens.map((item, idx) => {
-                          return (
-                            <div key={item.id} className="grid grid-cols-12 gap-2 items-center">
-                              <div className="col-span-6 sm:col-span-6">
-                                <select
-                                  value={item.servicoId || ""}
-                                  onChange={(e) => selecionarServicoNoItem(item.id, e.target.value)}
-                                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold"
-                                >
-                                  <option value="">Selecione um procedimento ({idx + 1})...</option>
-                                  {servicos.map((s) => (
-                                    <option key={s.id} value={s.id}>
-                                      {s.nome} — {fmtBRL(s.valor)}
-                                    </option>
-                                  ))}
-                                </select>
-                              </div>
-                              <div className="col-span-2">
-                                <input
-                                  type="number"
-                                  min="1"
-                                  value={item.qtd}
-                                  onChange={(e) => atualizarItem(item.id, "qtd", e.target.value)}
-                                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm text-center font-semibold"
-                                  title="Quantidade"
-                                />
-                              </div>
-                              <div className="col-span-3 sm:col-span-3">
-                                <input
-                                  type="number"
-                                  min="0"
-                                  step="10"
-                                  value={item.valorUnit}
-                                  onChange={(e) => atualizarItem(item.id, "valorUnit", e.target.value)}
-                                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-bold text-right"
-                                  title="Valor unitário (R$)"
-                                />
-                              </div>
-                              <div className="col-span-1 text-right no-print">
-                                <button
-                                  type="button"
-                                  onClick={() => removerItem(item.id)}
-                                  className="text-xs font-bold text-rose-600 hover:text-rose-800 px-2 py-1"
-                                  title="Remover item"
-                                >
-                                  ✕
-                                </button>
-                              </div>
+                        {itens.map((item, idx) => (
+                          <div key={item.id} className="grid grid-cols-12 gap-2 items-center">
+                            <div className="col-span-6">
+                              <select
+                                value={item.servicoId || ""}
+                                onChange={(e) => selecionarServicoNoItem(item.id, e.target.value)}
+                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold"
+                              >
+                                <option value="">Selecione um procedimento ({idx + 1})...</option>
+                                {servicos.map((s) => (
+                                  <option key={s.id} value={s.id}>
+                                    {s.nome} — {fmtBRL(s.valor)}
+                                  </option>
+                                ))}
+                              </select>
                             </div>
-                          );
-                        })}
+                            <div className="col-span-2">
+                              <input
+                                type="number"
+                                min="1"
+                                value={item.qtd}
+                                onChange={(e) => atualizarItem(item.id, "qtd", e.target.value)}
+                                className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm text-center font-semibold"
+                                title="Quantidade"
+                              />
+                            </div>
+                            <div className="col-span-3">
+                              <input
+                                type="number"
+                                min="0"
+                                step="10"
+                                value={item.valorUnit}
+                                onChange={(e) => atualizarItem(item.id, "valorUnit", e.target.value)}
+                                className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-bold text-right"
+                                title="Valor unitário (R$)"
+                              />
+                            </div>
+                            <div className="col-span-1 text-right no-print">
+                              <button
+                                type="button"
+                                onClick={() => removerItem(item.id)}
+                                className="text-xs font-bold text-rose-600 hover:text-rose-800 px-2 py-1"
+                                title="Remover item"
+                              >
+                                ✕
+                              </button>
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     ) : (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
                         <div>
-                          <label className="block text-xs text-slate-500 mb-1">Valor de Tabela Manual (R$)</label>
+                          <label className="block text-xs text-slate-500 mb-1">
+                            Valor de Tabela Manual (R$)
+                          </label>
                           <input
                             type="number"
                             min="0"
@@ -1715,7 +1356,9 @@
                           />
                         </div>
                         <div>
-                          <label className="block text-xs text-slate-500 mb-1">Limite de Desconto (%)</label>
+                          <label className="block text-xs text-slate-500 mb-1">
+                            Limite de Desconto (%)
+                          </label>
                           <input
                             type="number"
                             min="0"
@@ -1730,6 +1373,7 @@
                     )}
                   </div>
 
+                  {/* Operadora, forma de pagamento, valor proposto e status */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
                     <div>
                       <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
@@ -1740,9 +1384,9 @@
                         onChange={(e) => handleTrocarOperadora(e.target.value)}
                         className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white"
                       >
-                        <option value="capim">Capim (até 21x)</option>
-                        <option value="mercadopago">Mercado Pago (até 12x)</option>
-                        <option value="cielo">Cielo (até 11x)</option>
+                        {Object.entries(params.operadoras).map(([key, op]) => (
+                          <option key={key} value={key}>{op.nome}</option>
+                        ))}
                       </select>
                     </div>
 
@@ -1756,9 +1400,7 @@
                         className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white"
                       >
                         {modalidadesPermitidas.map((m) => (
-                          <option key={m.id} value={m.id}>
-                            {m.label}
-                          </option>
+                          <option key={m.id} value={m.id}>{m.label}</option>
                         ))}
                       </select>
                     </div>
@@ -1796,14 +1438,47 @@
                         onChange={(e) => setStatusOrcamento(e.target.value)}
                         className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white"
                       >
-                        <option value="Pendente">Pendente / Em negociação</option>
-                        <option value="Aceito">Aceito (100%)</option>
-                        <option value="Parcial">Aceito Parcial</option>
-                        <option value="Rejeitado">Rejeitado</option>
+                        <option value="Em negociação">Em negociação</option>
+                        <option value="Fechado">Fechado</option>
+                        <option value="Parcial">Parcial</option>
+                        <option value="Reprovado">Reprovado</option>
+                        <option value="Cancelado">Cancelado</option>
                       </select>
                     </div>
                   </div>
 
+                  {/* Opção de Nota Fiscal / IR */}
+                  <div className="flex flex-wrap items-center gap-4 pt-2 no-print">
+                    <span className="text-xs font-semibold uppercase text-slate-500">
+                      Paciente optou por Nota Fiscal / IR ({fmtPct(params.irPct)})?
+                    </span>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setComNF(true)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                          comNF
+                            ? "bg-slate-900 text-white border-slate-900"
+                            : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+                        }`}
+                      >
+                        Sim, com NF
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setComNF(false)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                          !comNF
+                            ? "bg-emerald-600 text-white border-emerald-600"
+                            : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+                        }`}
+                      >
+                        Não, sem NF
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Follow-up e observações */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 no-print">
                     {statusOrcamento === "Parcial" && (
                       <div>
@@ -1860,9 +1535,12 @@
                   </div>
                 </section>
 
+                {/* Cards resumo do simulador */}
                 <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-slate-500">Valor Total de Tabela</div>
+                    <div className="text-xs font-semibold uppercase text-slate-500">
+                      Valor Total de Tabela
+                    </div>
                     <div className="text-2xl font-extrabold text-slate-900 mt-1">
                       {fmtBRL(valorTabela)}
                     </div>
@@ -1872,7 +1550,9 @@
                   </div>
 
                   <div className="bg-emerald-50 rounded-2xl border border-emerald-200 p-5 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-emerald-800">Desconto Máximo que Podemos Chegar</div>
+                    <div className="text-xs font-semibold uppercase text-emerald-800">
+                      Desconto Máximo Permitido
+                    </div>
                     <div className="text-2xl font-extrabold text-emerald-700 mt-1">
                       {fmtBRL(simulacaoBalcao.descontoMaxValor)}
                     </div>
@@ -1882,7 +1562,9 @@
                   </div>
 
                   <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-slate-500">Valor Mínimo Final (com Desc. Máx.)</div>
+                    <div className="text-xs font-semibold uppercase text-slate-500">
+                      Valor Mínimo Final
+                    </div>
                     <div className="text-2xl font-extrabold text-slate-900 mt-1">
                       {fmtBRL(simulacaoBalcao.precoMinimo)}
                     </div>
@@ -1892,23 +1574,28 @@
                   </div>
 
                   <div className="bg-slate-900 text-white rounded-2xl p-5 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-emerald-300">Valor Final Proposto</div>
+                    <div className="text-xs font-semibold uppercase text-emerald-300">
+                      Valor Final Proposto
+                    </div>
                     <div className="text-2xl font-extrabold text-emerald-400 mt-1">
                       {fmtBRL(simulacaoReal.totalPacienteComJuros)}
                     </div>
                     <div className="text-xs text-slate-300 mt-1">
-                      {modalidadeAtual.parcelas}x de {fmtBRL(simulacaoReal.parcelaRealPaciente)} • Desc. {fmtPct(simulacaoReal.descontoConcedidoPct)}
+                      {modalidadeAtual.parcelas}x de {fmtBRL(simulacaoReal.parcelaRealPaciente)} • Desc.{" "}
+                      {fmtPct(simulacaoReal.descontoConcedidoPct)}
                     </div>
                   </div>
                 </section>
 
+                {/* Comparativo por modalidade */}
                 <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm no-print">
                   <div className="mb-4">
                     <h2 className="text-base font-bold text-slate-900">
                       Desconto Máximo por Forma de Pagamento — {opAtual.nome}
                     </h2>
                     <p className="text-xs text-slate-500">
-                      Clique em uma linha para selecionar a forma de pagamento no orçamento • Parcela mínima de {fmtBRL(PARCELA_MINIMA_BRL)}
+                      Clique em uma linha para selecionar a forma de pagamento • Parcela mínima de{" "}
+                      {fmtBRL(PARCELA_MINIMA_BRL)}
                     </p>
                   </div>
                   <div className="overflow-x-auto">
@@ -1942,8 +1629,12 @@
                               <td className="py-2.5 px-3 whitespace-nowrap font-semibold text-emerald-700">
                                 {fmtPct(res.descontoMaxPct)}
                               </td>
-                              <td className="py-2.5 px-3 whitespace-nowrap font-bold">{fmtBRL(res.precoMinimo)}</td>
-                              <td className="py-2.5 px-3 whitespace-nowrap">{fmtBRL(res.valorParcelaMin)}</td>
+                              <td className="py-2.5 px-3 whitespace-nowrap font-bold">
+                                {fmtBRL(res.precoMinimo)}
+                              </td>
+                              <td className="py-2.5 px-3 whitespace-nowrap">
+                                {fmtBRL(res.valorParcelaMin)}
+                              </td>
                             </tr>
                           );
                         })}
@@ -1954,17 +1645,18 @@
               </div>
             )}
 
+            {/* ABA 2: RELATÓRIO */}
             {aba === "relatorio" && (
               <div className="space-y-6">
                 <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-slate-500">Total Orçado ({resumoRelatorio.qtd})</div>
+                    <div className="text-xs font-semibold uppercase text-slate-500">Total Orçado</div>
                     <div className="text-xl font-extrabold text-slate-900 mt-1">
                       {fmtBRL(resumoRelatorio.totalOrcado)}
                     </div>
                   </div>
                   <div className="bg-emerald-50 rounded-2xl border border-emerald-200 p-4 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-emerald-800">Aceitos</div>
+                    <div className="text-xs font-semibold uppercase text-emerald-800">Fechados</div>
                     <div className="text-xl font-extrabold text-emerald-900 mt-1">
                       {fmtBRL(resumoRelatorio.totalAceito)}
                     </div>
@@ -1979,7 +1671,9 @@
                     </div>
                   </div>
                   <div className="bg-amber-50 rounded-2xl border border-amber-200 p-4 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-amber-800">Em Negociação</div>
+                    <div className="text-xs font-semibold uppercase text-amber-800">
+                      Em Negociação
+                    </div>
                     <div className="text-xl font-extrabold text-amber-900 mt-1">
                       {fmtBRL(resumoRelatorio.totalPendente)}
                     </div>
@@ -1987,9 +1681,11 @@
                 </section>
 
                 <section className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col lg:flex-row lg:items-end justify-between gap-3">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 flex-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 flex-1">
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Mês</label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Mês
+                      </label>
                       <select
                         value={filtroMes}
                         onChange={(e) => setFiltroMes(e.target.value)}
@@ -2002,21 +1698,26 @@
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Status</label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Status
+                      </label>
                       <select
                         value={filtroStatus}
                         onChange={(e) => setFiltroStatus(e.target.value)}
                         className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
                       >
                         <option value="todos">Todos</option>
-                        <option value="Aceito">Aceito</option>
+                        <option value="Em negociação">Em negociação</option>
+                        <option value="Fechado">Fechado</option>
                         <option value="Parcial">Parcial</option>
-                        <option value="Pendente">Pendente</option>
-                        <option value="Rejeitado">Rejeitado</option>
+                        <option value="Reprovado">Reprovado</option>
+                        <option value="Cancelado">Cancelado</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Profissional</label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Profissional
+                      </label>
                       <select
                         value={filtroProf}
                         onChange={(e) => setFiltroProf(e.target.value)}
@@ -2029,7 +1730,24 @@
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Buscar Paciente</label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Consultor
+                      </label>
+                      <select
+                        value={filtroConsultor}
+                        onChange={(e) => setFiltroConsultor(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                      >
+                        <option value="todos">Todos</option>
+                        {CONSULTORES_OPCOES.map((c) => (
+                          <option key={c} value={c}>{c}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Buscar Paciente
+                      </label>
                       <input
                         type="text"
                         placeholder="Nome do paciente..."
@@ -2054,7 +1772,8 @@
                   </h2>
                   {orcamentosFiltrados.length === 0 ? (
                     <div className="text-center py-10 text-sm text-slate-500">
-                      Nenhum orçamento encontrado com os filtros atuais. Crie e salve um orçamento na aba <strong>Orçamento & Simulador</strong>.
+                      Nenhum orçamento encontrado com os filtros atuais. Crie e salve um orçamento na aba{" "}
+                      <strong>Orçamento &amp; Simulador</strong>.
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
@@ -2064,6 +1783,7 @@
                             <th className="py-2.5 px-3 font-semibold">Data</th>
                             <th className="py-2.5 px-3 font-semibold">Paciente</th>
                             <th className="py-2.5 px-3 font-semibold">Profissional</th>
+                            <th className="py-2.5 px-3 font-semibold">Consultor</th>
                             <th className="py-2.5 px-3 font-semibold">Onde</th>
                             <th className="py-2.5 px-3 font-semibold">Valor</th>
                             <th className="py-2.5 px-3 font-semibold">Aceitos</th>
@@ -2072,7 +1792,7 @@
                             <th className="py-2.5 px-3 font-semibold">Status</th>
                             <th className="py-2.5 px-3 font-semibold">Ligar Dia</th>
                             <th className="py-2.5 px-3 font-semibold">Feedback</th>
-                            <th className="py-2.5 px-3 font-semibold"></th>
+                            <th className="py-2.5 px-3 font-semibold text-right">Ações</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
@@ -2081,11 +1801,20 @@
                               <td className="py-2.5 px-3 whitespace-nowrap">{fmtDataBR(o.data)}</td>
                               <td className="py-2.5 px-3 font-semibold text-slate-900">
                                 {o.paciente}
-                                {o.telefone && <div className="text-xs font-normal text-slate-500">{o.telefone}</div>}
+                                {o.telefone && (
+                                  <div className="text-xs font-normal text-slate-500">
+                                    {o.telefone}
+                                  </div>
+                                )}
                               </td>
                               <td className="py-2.5 px-3 whitespace-nowrap">{o.profissional}</td>
+                              <td className="py-2.5 px-3 whitespace-nowrap font-semibold text-slate-800">
+                                {o.consultor || "—"}
+                              </td>
                               <td className="py-2.5 px-3 whitespace-nowrap">{o.origem}</td>
-                              <td className="py-2.5 px-3 whitespace-nowrap font-bold">{fmtBRL(o.valorNegociado)}</td>
+                              <td className="py-2.5 px-3 whitespace-nowrap font-bold">
+                                {fmtBRL(o.valorNegociado)}
+                              </td>
                               <td className="py-2.5 px-3 whitespace-nowrap font-semibold text-emerald-700">
                                 {fmtBRL(o.valorAceito)}
                               </td>
@@ -2101,16 +1830,29 @@
                                   onChange={(e) => atualizarStatusRegistro(o.id, e.target.value)}
                                   className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold bg-white"
                                 >
-                                  <option value="Pendente">Pendente</option>
-                                  <option value="Aceito">Aceito</option>
+                                  <option value="Em negociação">Em negociação</option>
+                                  <option value="Fechado">Fechado</option>
                                   <option value="Parcial">Parcial</option>
-                                  <option value="Rejeitado">Rejeitado</option>
+                                  <option value="Reprovado">Reprovado</option>
+                                  <option value="Cancelado">Cancelado</option>
                                 </select>
                               </td>
-                              <td className="py-2.5 px-3 whitespace-nowrap text-xs">{o.ligarDia ? fmtDataBR(o.ligarDia) : "—"}</td>
-                              <td className="py-2.5 px-3 text-xs text-slate-600 max-w-xs">{o.feedback || "—"}</td>
-                              <td className="py-2.5 px-3 text-right">
+                              <td className="py-2.5 px-3 whitespace-nowrap text-xs">
+                                {o.ligarDia ? fmtDataBR(o.ligarDia) : "—"}
+                              </td>
+                              <td className="py-2.5 px-3 text-xs text-slate-600 max-w-xs">
+                                {o.feedback || "—"}
+                              </td>
+                              <td className="py-2.5 px-3 text-right whitespace-nowrap space-x-2">
                                 <button
+                                  type="button"
+                                  onClick={() => iniciarEdicaoOrcamento(o)}
+                                  className="text-xs font-bold text-emerald-700 hover:text-emerald-900"
+                                >
+                                  Editar
+                                </button>
+                                <button
+                                  type="button"
                                   onClick={() => excluirRegistro(o.id)}
                                   className="text-xs font-bold text-rose-600 hover:text-rose-800"
                                 >
@@ -2127,23 +1869,21 @@
               </div>
             )}
 
+            {/* ABA 3: FINANCEIRO */}
             {aba === "financeiro" && (
               <div className="space-y-6">
-                {/* Simulador Rápido (sem salvar) */}
                 <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
                   <div className="border-b border-slate-100 pb-3">
-                    <h2 className="text-lg font-bold text-slate-900">
-                      Simulador Rápido Financeiro (Orçamento Teste — Sem Salvar)
-                    </h2>
+                    <h2 className="text-lg font-bold text-slate-900">Simulador Rápido Financeiro</h2>
                     <p className="text-xs text-slate-500">
-                      Informe o valor e a forma de pagamento / parcelas para ver quanto sobra líquido para a clínica após taxa da maquininha, IR ({fmtPct(params.irPct)}) e repasse do profissional ({fmtPct(params.repassePct)})
+                      Calcule a sobra líquida da clínica após taxa da maquininha, IR ({fmtPct(params.irPct)}) e repasse do profissional ({fmtPct(params.repassePct)})
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
                       <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Valor do Orçamento Teste (R$)
+                        Valor do Orçamento (R$)
                       </label>
                       <input
                         type="number"
@@ -2163,14 +1903,14 @@
                         onChange={(e) => handleTrocarSimFinOp(e.target.value)}
                         className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white"
                       >
-                        <option value="capim">Capim</option>
-                        <option value="mercadopago">Mercado Pago</option>
-                        <option value="cielo">Cielo</option>
+                        {Object.entries(params.operadoras).map(([key, op]) => (
+                          <option key={key} value={key}>{op.nome}</option>
+                        ))}
                       </select>
                     </div>
                     <div>
                       <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                        Forma de Pagamento / Parcelas (x)
+                        Forma de Pagamento / Parcelas
                       </label>
                       <select
                         value={simFinMod ? simFinMod.id : ""}
@@ -2179,10 +1919,39 @@
                       >
                         {simFinOp.modalidades.map((m) => (
                           <option key={m.id} value={m.id}>
-                            {m.label} (Taxa: {fmtPct(m.taxaPct)})
+                            {m.label} • Taxa {fmtPct(m.taxaPct)}
                           </option>
                         ))}
                       </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Nota Fiscal / IR
+                      </label>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setSimFinComNF(true)}
+                          className={`py-2.5 px-2 rounded-xl text-xs font-bold border transition ${
+                            simFinComNF
+                              ? "bg-slate-900 text-white border-slate-900"
+                              : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+                          }`}
+                        >
+                          Com NF
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSimFinComNF(false)}
+                          className={`py-2.5 px-2 rounded-xl text-xs font-bold border transition ${
+                            !simFinComNF
+                              ? "bg-emerald-600 text-white border-emerald-600"
+                              : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+                          }`}
+                        >
+                          Sem NF
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -2211,13 +1980,13 @@
 
                     <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
                       <div className="text-xs font-semibold uppercase text-amber-800">
-                        IR ({fmtPct(resultadoSimFin.irPct)})
+                        IR {resultadoSimFin.comNF ? fmtPct(resultadoSimFin.irPct) : "Isento"}
                       </div>
                       <div className="text-xl font-extrabold text-amber-800 mt-1">
                         - {fmtBRL(resultadoSimFin.valorIR)}
                       </div>
                       <div className="text-xs text-amber-800/80 mt-1">
-                        Sobre líquido pós-taxa
+                        {resultadoSimFin.comNF ? "Com emissão de NF" : "Sem NF / Sem IR"}
                       </div>
                     </div>
 
@@ -2247,18 +2016,19 @@
                   </div>
                 </section>
 
-                {/* Resumo Consolidado dos Orçamentos Filtrados */}
                 <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                   <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
                     <div className="text-xs font-semibold uppercase text-slate-500">
-                      Faturamento Bruto ({financeiroDetalhado.length})
+                      Faturamento Bruto
                     </div>
                     <div className="text-xl font-extrabold text-slate-900 mt-1">
                       {fmtBRL(totaisFinanceiro.bruto)}
                     </div>
                   </div>
                   <div className="bg-rose-50 rounded-2xl border border-rose-200 p-4 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-rose-800">Total Taxas Maquininha</div>
+                    <div className="text-xs font-semibold uppercase text-rose-800">
+                      Total Taxas Maquininha
+                    </div>
                     <div className="text-xl font-extrabold text-rose-800 mt-1">
                       - {fmtBRL(totaisFinanceiro.taxaMaq)}
                     </div>
@@ -2280,18 +2050,21 @@
                     </div>
                   </div>
                   <div className="bg-emerald-600 text-white rounded-2xl p-4 shadow-sm">
-                    <div className="text-xs font-semibold uppercase text-emerald-100">Sobra Total Clínica</div>
+                    <div className="text-xs font-semibold uppercase text-emerald-100">
+                      Sobra Total Clínica
+                    </div>
                     <div className="text-xl font-extrabold text-white mt-1">
                       {fmtBRL(totaisFinanceiro.sobraClinica)}
                     </div>
                   </div>
                 </section>
 
-                {/* Filtros da Tabela Financeira */}
                 <section className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Mês</label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Mês
+                      </label>
                       <select
                         value={filtroFinMes}
                         onChange={(e) => setFiltroFinMes(e.target.value)}
@@ -2304,21 +2077,26 @@
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Status</label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Status
+                      </label>
                       <select
                         value={filtroFinStatus}
                         onChange={(e) => setFiltroFinStatus(e.target.value)}
                         className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
                       >
                         <option value="todos">Todos</option>
-                        <option value="Aceito">Aceito</option>
+                        <option value="Em negociação">Em negociação</option>
+                        <option value="Fechado">Fechado</option>
                         <option value="Parcial">Parcial</option>
-                        <option value="Pendente">Pendente</option>
-                        <option value="Rejeitado">Rejeitado</option>
+                        <option value="Reprovado">Reprovado</option>
+                        <option value="Cancelado">Cancelado</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Profissional</label>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Profissional
+                      </label>
                       <select
                         value={filtroFinProf}
                         onChange={(e) => setFiltroFinProf(e.target.value)}
@@ -2333,7 +2111,6 @@
                   </div>
                 </section>
 
-                {/* Detalhamento Financeiro por Orçamento */}
                 <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                   <div className="mb-3">
                     <h2 className="text-base font-bold text-slate-900">
@@ -2346,7 +2123,7 @@
 
                   {financeiroDetalhado.length === 0 ? (
                     <div className="text-center py-10 text-sm text-slate-500">
-                      Nenhum orçamento encontrado para exibir o detalhamento financeiro. Salve um orçamento na aba <strong>Orçamento & Simulador</strong> ou ajuste os filtros acima.
+                      Nenhum orçamento encontrado para exibir o detalhamento financeiro.
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
@@ -2356,12 +2133,14 @@
                             <th className="py-2.5 px-3 font-semibold">Data</th>
                             <th className="py-2.5 px-3 font-semibold">Paciente</th>
                             <th className="py-2.5 px-3 font-semibold">Profissional</th>
+                            <th className="py-2.5 px-3 font-semibold">Consultor</th>
                             <th className="py-2.5 px-3 font-semibold">Status</th>
+                            <th className="py-2.5 px-3 font-semibold">NF / IR</th>
                             <th className="py-2.5 px-3 font-semibold">Forma Pagamento</th>
                             <th className="py-2.5 px-3 font-semibold">Valor Orçamento</th>
                             <th className="py-2.5 px-3 font-semibold">Taxa Maq.</th>
-                            <th className="py-2.5 px-3 font-semibold">IR ({fmtPct(params.irPct)})</th>
-                            <th className="py-2.5 px-3 font-semibold">Profissional ({fmtPct(params.repassePct)})</th>
+                            <th className="py-2.5 px-3 font-semibold">IR</th>
+                            <th className="py-2.5 px-3 font-semibold">Profissional</th>
                             <th className="py-2.5 px-3 font-semibold">Sobra Clínica</th>
                           </tr>
                         </thead>
@@ -2371,20 +2150,31 @@
                               <td className="py-2.5 px-3 whitespace-nowrap">{fmtDataBR(o.data)}</td>
                               <td className="py-2.5 px-3 font-semibold text-slate-900">{o.paciente}</td>
                               <td className="py-2.5 px-3 whitespace-nowrap">{o.profissional}</td>
+                              <td className="py-2.5 px-3 whitespace-nowrap">{o.consultor || "—"}</td>
                               <td className="py-2.5 px-3 whitespace-nowrap">
                                 <span
                                   className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-                                    o.status === "Aceito"
+                                    o.status === "Fechado"
                                       ? "bg-emerald-100 text-emerald-800"
                                       : o.status === "Parcial"
                                       ? "bg-sky-100 text-sky-800"
-                                      : o.status === "Rejeitado"
+                                      : o.status === "Reprovado" || o.status === "Cancelado"
                                       ? "bg-rose-100 text-rose-800"
                                       : "bg-amber-100 text-amber-800"
                                   }`}
                                 >
                                   {o.status}
                                 </span>
+                              </td>
+                              <td className="py-2.5 px-3 whitespace-nowrap">
+                                <select
+                                  value={o.comNF ? "sim" : "nao"}
+                                  onChange={(e) => alternarNFOrcamento(o.id, e.target.value === "sim")}
+                                  className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold bg-white"
+                                >
+                                  <option value="sim">Com NF</option>
+                                  <option value="nao">Sem NF</option>
+                                </select>
                               </td>
                               <td className="py-2.5 px-3 whitespace-nowrap text-xs">
                                 <span className="font-semibold">{o.operadora}</span> • {o.modalidade}
@@ -2393,8 +2183,7 @@
                                 {fmtBRL(o.fin.bruto)}
                               </td>
                               <td className="py-2.5 px-3 whitespace-nowrap text-rose-700">
-                                - {fmtBRL(o.fin.valorTaxaMaq)}{" "}
-                                <span className="text-xs text-slate-400">({fmtPct(o.fin.taxaMaqPct)})</span>
+                                - {fmtBRL(o.fin.valorTaxaMaq)}
                               </td>
                               <td className="py-2.5 px-3 whitespace-nowrap text-amber-800">
                                 - {fmtBRL(o.fin.valorIR)}
@@ -2403,10 +2192,7 @@
                                 - {fmtBRL(o.fin.valorProfissional)}
                               </td>
                               <td className="py-2.5 px-3 whitespace-nowrap font-extrabold text-emerald-700">
-                                {fmtBRL(o.fin.sobraClinica)}{" "}
-                                <span className="text-xs font-normal text-slate-500">
-                                  ({fmtPct(o.fin.margemClinicaPct)})
-                                </span>
+                                {fmtBRL(o.fin.sobraClinica)}
                               </td>
                             </tr>
                           ))}
@@ -2418,13 +2204,17 @@
               </div>
             )}
 
+            {/* ABA 4: SERVIÇOS */}
             {aba === "servicos" && (
               <div className="space-y-6">
                 <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                   <h2 className="text-base font-bold text-slate-900 mb-3">
                     Adicionar Novo Procedimento / Serviço
                   </h2>
-                  <form onSubmit={adicionarServicoCatalogo} className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+                  <form
+                    onSubmit={adicionarServicoCatalogo}
+                    className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end"
+                  >
                     <div className="sm:col-span-2">
                       <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
                         Nome do Procedimento *
@@ -2492,10 +2282,10 @@
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                     <div>
                       <h2 className="text-base font-bold text-slate-900">
-                        Tabela de Procedimentos, Valores e Limites de Desconto ({servicosFiltrados.length})
+                        Tabela de Procedimentos, Valores e Limites de Desconto
                       </h2>
                       <p className="text-xs text-slate-500">
-                        Edite o valor ou o limite máximo de desconto de qualquer procedimento — alterações salvas no navegador
+                        Edite o valor ou o limite máximo de desconto de qualquer procedimento
                       </p>
                     </div>
                     <input
@@ -2529,7 +2319,9 @@
                                 <input
                                   type="text"
                                   value={s.nome}
-                                  onChange={(e) => atualizarServicoCatalogo(s.id, "nome", e.target.value)}
+                                  onChange={(e) =>
+                                    atualizarServicoCatalogo(s.id, "nome", e.target.value)
+                                  }
                                   className="w-full rounded-lg border border-slate-300 px-2.5 py-1 text-sm font-semibold"
                                 />
                               </td>
@@ -2537,7 +2329,9 @@
                                 <input
                                   type="text"
                                   value={s.especialidade || ""}
-                                  onChange={(e) => atualizarServicoCatalogo(s.id, "especialidade", e.target.value)}
+                                  onChange={(e) =>
+                                    atualizarServicoCatalogo(s.id, "especialidade", e.target.value)
+                                  }
                                   className="w-32 rounded-lg border border-slate-300 px-2.5 py-1 text-xs text-slate-700"
                                 />
                               </td>
@@ -2547,7 +2341,9 @@
                                   min="0"
                                   step="10"
                                   value={s.valor}
-                                  onChange={(e) => atualizarServicoCatalogo(s.id, "valor", e.target.value)}
+                                  onChange={(e) =>
+                                    atualizarServicoCatalogo(s.id, "valor", e.target.value)
+                                  }
                                   className="w-28 rounded-lg border border-slate-300 px-2.5 py-1 text-sm font-bold text-right"
                                 />
                               </td>
@@ -2558,7 +2354,9 @@
                                   max="100"
                                   step="0.5"
                                   value={s.maxDescontoPct}
-                                  onChange={(e) => atualizarServicoCatalogo(s.id, "maxDescontoPct", e.target.value)}
+                                  onChange={(e) =>
+                                    atualizarServicoCatalogo(s.id, "maxDescontoPct", e.target.value)
+                                  }
                                   className="w-24 rounded-lg border border-slate-300 px-2.5 py-1 text-sm font-bold text-right"
                                 />
                               </td>
@@ -2587,15 +2385,21 @@
               </div>
             )}
 
+            {/* ABA 5: TAXAS E PARÂMETROS */}
             {aba === "parametros" && (
               <div className="space-y-6">
                 <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                     <div>
-                      <h2 className="text-base font-bold text-slate-900">Parâmetros das Operadoras</h2>
-                      <p className="text-xs text-slate-500">Alterações salvas automaticamente no navegador</p>
+                      <h2 className="text-base font-bold text-slate-900">
+                        Parâmetros das Operadoras
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        Alterações salvas automaticamente no navegador
+                      </p>
                     </div>
                     <button
+                      type="button"
                       onClick={restaurarPadrao}
                       className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300"
                     >
@@ -2612,7 +2416,9 @@
                         type="number"
                         step="0.01"
                         value={params.tetoAVistaPct}
-                        onChange={(e) => setParams((p) => ({ ...p, tetoAVistaPct: Number(e.target.value) || 0 }))}
+                        onChange={(e) =>
+                          setParams((p) => ({ ...p, tetoAVistaPct: Number(e.target.value) || 0 }))
+                        }
                         className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
                       />
                     </div>
@@ -2624,7 +2430,9 @@
                         type="number"
                         step="0.01"
                         value={params.irPct}
-                        onChange={(e) => setParams((p) => ({ ...p, irPct: Number(e.target.value) || 0 }))}
+                        onChange={(e) =>
+                          setParams((p) => ({ ...p, irPct: Number(e.target.value) || 0 }))
+                        }
                         className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
                       />
                     </div>
@@ -2636,7 +2444,9 @@
                         type="number"
                         step="0.01"
                         value={params.repassePct}
-                        onChange={(e) => setParams((p) => ({ ...p, repassePct: Number(e.target.value) || 0 }))}
+                        onChange={(e) =>
+                          setParams((p) => ({ ...p, repassePct: Number(e.target.value) || 0 }))
+                        }
                         className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
                       />
                     </div>
@@ -2644,22 +2454,141 @@
                 </section>
 
                 <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                  <h2 className="text-base font-bold text-slate-900 mb-1">
+                    Criar Nova Maquininha / Operadora
+                  </h2>
+                  <p className="text-xs text-slate-500 mb-4">
+                    Cadastre novas maquininhas e ajuste cada parcela individualmente na seção abaixo
+                  </p>
+                  <form
+                    onSubmit={criarNovaMaquininha}
+                    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
+                  >
+                    <div className="lg:col-span-2">
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Nome da Maquininha *
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Ex: Stone, PagSeguro, InfinitePay..."
+                        value={novaMaqNome}
+                        onChange={(e) => setNovaMaqNome(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Máx. Parcelas (Crédito)
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="36"
+                        value={novaMaqMaxParcelas}
+                        onChange={(e) => setNovaMaqMaxParcelas(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Taxa Parcelada Padrão (%)
+                      </label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={novaMaqTaxaParcPadrao}
+                        onChange={(e) => setNovaMaqTaxaParcPadrao(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
+                      />
+                    </div>
+                    <div>
+                      <button
+                        type="submit"
+                        className="w-full px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white"
+                      >
+                        + Adicionar Maquininha
+                      </button>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Taxa Dinheiro (%)
+                      </label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={novaMaqTaxaDinheiro}
+                        onChange={(e) => setNovaMaqTaxaDinheiro(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Taxa PIX (%)
+                      </label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={novaMaqTaxaPix}
+                        onChange={(e) => setNovaMaqTaxaPix(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Taxa Débito (%)
+                      </label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={novaMaqTaxaDebito}
+                        onChange={(e) => setNovaMaqTaxaDebito(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Taxa Crédito 1x (%)
+                      </label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={novaMaqTaxa1x}
+                        onChange={(e) => setNovaMaqTaxa1x(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Taxa Máx. Ref. (%)
+                      </label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={novaMaqTaxaRef}
+                        onChange={(e) => setNovaMaqTaxaRef(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
+                      />
+                    </div>
+                  </form>
+                </section>
+
+                <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                   <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                     <h2 className="text-base font-bold text-slate-900">Taxas por Operadora</h2>
                     <div className="flex flex-wrap gap-2">
-                      {[
-                        { id: "capim", label: "Capim" },
-                        { id: "mercadopago", label: "Mercado Pago" },
-                        { id: "cielo", label: "Cielo" }
-                      ].map((op) => (
+                      {Object.entries(params.operadoras).map(([key, op]) => (
                         <button
-                          key={op.id}
-                          onClick={() => setOpEditId(op.id)}
+                          key={key}
+                          type="button"
+                          onClick={() => setOpEditId(key)}
                           className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
-                            opEditId === op.id ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"
+                            opEditId === key
+                              ? "bg-slate-900 text-white"
+                              : "bg-slate-100 text-slate-700"
                           }`}
                         >
-                          {op.label}
+                          {op.nome}
                         </button>
                       ))}
                     </div>
@@ -2728,7 +2657,9 @@
                               type="number"
                               step="0.01"
                               value={mod.taxaPct}
-                              onChange={(e) => atualizarTaxaModalidade(opEditId, mod.id, "taxaPct", e.target.value)}
+                              onChange={(e) =>
+                                atualizarTaxaModalidade(opEditId, mod.id, "taxaPct", e.target.value)
+                              }
                               className="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-right"
                             />
                             <span className="text-xs text-slate-500">%</span>
@@ -2743,7 +2674,12 @@
                                 step="0.01"
                                 value={mod.taxaClientePct || 0}
                                 onChange={(e) =>
-                                  atualizarTaxaModalidade(opEditId, mod.id, "taxaClientePct", e.target.value)
+                                  atualizarTaxaModalidade(
+                                    opEditId,
+                                    mod.id,
+                                    "taxaClientePct",
+                                    e.target.value
+                                  )
                                 }
                                 className="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-right"
                               />
